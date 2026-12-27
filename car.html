@@ -9,75 +9,114 @@ html,body{height:100%}body{background:#14111c;color:#fff;font-family:"Apple SD G
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 #start,#run{min-height:100vh;min-height:100dvh;width:100%;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;gap:22px}
 #start h1{font-size:34px;line-height:1.25}#start p{font-size:19px;line-height:1.5;color:#d9d2e3}
-#go{background:#ff7f50;color:#1f1a2b;border-radius:28px;font-size:34px;font-weight:700;min-height:34vh}
+#start button{background:#ff7f50;color:#1f1a2b;border-radius:28px;font-size:34px;font-weight:700;min-height:19vh}
 #run{background:none;text-align:center;align-items:center}
-#state{font-size:clamp(46px,14vw,110px);font-weight:800;line-height:1.1}
-#text{font-size:clamp(28px,7.5vw,60px);line-height:1.3;font-weight:600;min-height:3.9em}
+#state{font-size:clamp(60px,20vw,150px);font-weight:800;line-height:1.1}
 #left{font-size:20px;color:#ffffffb0}
-@media(max-height:480px){#start,#run{gap:10px;padding-top:12px;padding-bottom:12px}#state{font-size:44px}#text{font-size:30px;min-height:2.6em}#start h1{font-size:26px}#start p{font-size:16px}#go{min-height:28vh}}
+@media(max-height:700px){#start{gap:12px}#start h1{font-size:28px}#start button{font-size:28px;min-height:17vh}#start p{font-size:17px}}
+@media(max-height:480px){#start,#run{gap:10px;padding-top:12px;padding-bottom:12px}#state{font-size:72px}#start h1{font-size:26px}#start p{font-size:16px}#start button{min-height:17vh;font-size:24px}}
 .talk{background:#0b6b3a}.hear{background:#14111c}.stop{background:#7a2d12}
 </style></head><body>
-<div id="start"><h1>차에서 말하기</h1><p>한국어를 들으면 영어로 말하세요. 답은 소리로 알려 줘요. 화면은 안 봐도 돼요.</p><button id="go">시작</button><p>출발 전에 눌러 주세요. 화면 아무 데나 누르면 멈춰요. "next"라고 말하면 넘어가고, "stop"이라고 말하면 멈춰요.</p><p id="note" role="status"></p></div>
-<button id="run" hidden><span id="state"></span><span id="text"></span><span id="left"></span></button>
+<div id="start"><h1>무엇을 할까요?</h1><button data-m="review">복습</button><button data-m="preview">예습</button><button data-m="free">자유롭게 말하기</button><p>출발 전에 하나만 누르세요. 그다음은 듣고 말하기만 하면 돼요.</p><p id="note" role="status"></p></div>
+<button id="run" hidden><span id="state"></span><span id="left"></span></button>
 <script>
-/* 문장: [한국어, 영어]. 앱에서 열면 주소의 # 뒤에 내 카드가 온다. # 뒤는 서버로 보내지지 않는다 */
-const BASE=[["시간이 걸리지만 그럴 가치가 있어요.","It takes time, but it's worth it."],["그걸 당연하게 여기지 마세요.","Don't take it for granted."],["그게 나쁘다는 말은 아니에요.","I'm not saying that it's bad."],["헬스장에 가기로 마음먹었어요.","I decided to go to the gym."],["힘든 시간을 겪고 있어요.","I'm going through a hard time."],["좋은 요령 있어요?","Do you have any tips?"],["저에게 연락해도 돼요.","You can reach out to me."],["하나에만 집중해요.","Just focus on one thing."],["생각 좀 해 볼게요.","Let me think about this."],["몇 분만 있으면 돼요.","We just need a few minutes."]];
+/* 앱에서 열면 주소의 # 뒤에 {r:복습,n:예습,q:첫 질문}이 온다. # 뒤는 서버로 보내지지 않는다. 카드: [한국어, 영어, 느낌] */
+const NEW=[["시간이 걸리지만 그럴 가치가 있어요.","It takes time, but it's worth it.","힘들어도 해 볼 만하다는 느낌이에요."],["그걸 당연하게 여기지 마세요.","Don't take it for granted.","늘 있어서 고마움을 잊는 느낌이에요."],["헬스장에 가기로 마음먹었어요.","I decided to go to the gym.","생각만 한 게 아니라 결정했다는 느낌이에요."],["힘든 시간을 겪고 있어요.","I'm going through a hard time.","힘든 일을 지나가는 중이라는 느낌이에요."],["좋은 요령 있어요?","Do you have any tips?","조언을 가볍게 묻는 말이에요."],["저에게 연락해도 돼요.","You can reach out to me.","먼저 연락해도 된다는 따뜻한 느낌이에요."]];
+/* 자유롭게 말하기: 이어지는 질문. [질문, 막힐 때 시작할 말, 그 뜻] */
+const TALK=[
+ [["How was your day?","It was pretty busy.","꽤 바빴어요."],["What was the best part?","The best part was lunch.","점심이 제일 좋았어요."],["What are you going to do tonight?","I'm going to stay home.","집에 있을 거예요."]],
+ [["What did you do last weekend?","I went out with my family.","가족과 나갔어요."],["How was it?","It was a lot of fun.","정말 재미있었어요."],["What do you want to do next weekend?","I want to get some rest.","좀 쉬고 싶어요."]],
+ [["What did you eat today?","I had noodles for lunch.","점심에 국수를 먹었어요."],["Did you like it?","Yeah, it was really good.","네, 정말 맛있었어요."],["What do you feel like eating now?","I feel like pizza.","피자가 당겨요."]],
+ [["Where are you going now?","I'm on my way to work.","일하러 가는 길이에요."],["How long does it take?","It takes about thirty minutes.","30분쯤 걸려요."],["What do you usually do in the car?","I usually listen to music.","보통 음악을 들어요."]]];
 const $=i=>document.getElementById(i),Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
-let cards=BASE,turn=0,on=false,at=0,mic=!!Rec,rec=null,lock=null,wake=null;
-const good=l=>Array.isArray(l)&&l.length&&l.every(x=>Array.isArray(x)&&typeof x[0]==='string'&&typeof x[1]==='string'&&x[0]&&x[1]);
+const NAME={review:'복습',preview:'예습',free:'자유롭게 말하기'},ORDER=['review','preview','free'];
+let my={r:[],n:[],q:null},turn=0,on=false,mode='review',spot={review:0,preview:0,free:0},mic=!!Rec,rec=null,lock=null,wake=null,au=null,set=Math.floor(Date.now()/864e5);
+const str=x=>typeof x==='string'&&x.trim()?x.slice(0,240):'',cards=l=>(Array.isArray(l)?l:[]).filter(x=>Array.isArray(x)&&str(x[0])&&str(x[1])).slice(0,20).map(x=>[str(x[0]),str(x[1]),str(x[2])]);
 (function(){
-  let l=null;const h=location.hash.slice(1);
-  if(h){try{l=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))}catch{}history.replaceState(null,'',location.pathname)}
-  try{if(good(l))sessionStorage.setItem('car',JSON.stringify(l));else l=JSON.parse(sessionStorage.getItem('car'))}catch{}
-  if(good(l))cards=l.slice(0,20).map(x=>[x[0].slice(0,200),x[1].slice(0,200)]);
+  let d=null;const h=location.hash.slice(1);
+  if(h){try{d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))}catch{}history.replaceState(null,'',location.pathname)}
+  try{if(d&&typeof d==='object')sessionStorage.setItem('car',JSON.stringify(d));else d=JSON.parse(sessionStorage.getItem('car'))}catch{}
+  if(d)my={r:cards(d.r),n:cards(d.n),q:cards([d.q])[0]||null};
 })();
-const show=(kind,state,text)=>{document.body.className=kind;$('state').textContent=state;$('text').textContent=text||'';$('left').textContent=`${Math.min(at+1,cards.length)} / ${cards.length}`};
+const show=(kind,state)=>{document.body.className=kind;$('state').textContent=state};
 const sleep=ms=>new Promise(r=>{wake=r;setTimeout(r,ms)});
 const voice=lang=>{const v=speechSynthesis.getVoices().filter(x=>x.lang.replace('_','-')===lang);return v.find(x=>/natural|enhanced|premium|google|samantha/i.test(x.name))||v[0]};
 /* onend가 안 오는 기기가 있어서 시간으로도 끝낸다 */
 function speak(t,lang,rate=1){return new Promise(r=>{
   const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=rate;const v=voice(lang);if(v)u.voice=v;
   let k;const end=()=>{clearTimeout(k);r()};k=setTimeout(end,2500+t.length*160/rate);u.onend=u.onerror=end;wake=end;speechSynthesis.speak(u)})}
-/* 말을 듣는다. 못 들으면 '' */
-function hear(ms){
+/* 말할 차례를 알리는 짧은 소리 */
+function beep(){try{const o=au.createOscillator(),g=au.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g).connect(au.destination);o.start();o.stop(au.currentTime+.15)}catch{}return sleep(250)}
+/* 말을 듣는다. 못 들으면 '', 마이크가 없으면 null. long이면 말이 멈출 때까지 기다린다 */
+function hear(ms,lang='en-US',long){
   if(!mic)return sleep(ms).then(()=>null);
   return new Promise(r=>{
-    let got='',k,done=false;const q=rec=new Rec();q.lang='en-US';q.interimResults=true;q.maxAlternatives=1;
-    const end=()=>{if(done)return;done=true;clearTimeout(k);try{q.abort()}catch{}rec=null;r(got)};
-    q.onresult=e=>{got=[...e.results].map(x=>x[0].transcript).join(' ').trim();$('text').textContent=got;if(e.results[e.results.length-1].isFinal)end()};
-    q.onerror=e=>{if(/not-allowed|service|audio-capture|language/.test(e.error)){mic=false;clearTimeout(k);done=true;rec=null;sleep(ms).then(()=>r(null))}else end()};
+    let got='',k,z,done=false;const q=rec=new Rec();q.lang=lang;q.interimResults=true;q.continuous=!!long;
+    const fin=v=>{if(done)return;done=true;clearTimeout(k);clearTimeout(z);try{q.abort()}catch{}rec=null;r(v)},end=()=>fin(got);
+    q.onresult=e=>{got=[...e.results].map(x=>x[0].transcript).join(' ').trim();if(long){clearTimeout(k);clearTimeout(z);z=setTimeout(end,3000)}else if(e.results[e.results.length-1].isFinal)end()};
+    q.onerror=e=>{if(/not-allowed|service|audio-capture|language/.test(e.error)&&!done){mic=false;done=true;clearTimeout(k);clearTimeout(z);rec=null;sleep(ms).then(()=>r(null))}else end()};
     q.onend=end;k=setTimeout(end,ms+4000);wake=end;try{q.start()}catch{end()}});
 }
 const words=t=>t.toLowerCase().replace(/’/g,"'").replace(/\bi'm\b/g,'i am').replace(/\bit's\b/g,'it is').replace(/\bdon't\b/g,'do not').replace(/\bi'll\b/g,'i will').replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(Boolean);
 /* 순서대로 맞은 단어의 비율 */
 function score(a,b){const x=words(a),y=words(b),d=Array(x.length+1).fill(0).map(()=>Array(y.length+1).fill(0));for(let i=1;i<=x.length;i++)for(let j=1;j<=y.length;j++)d[i][j]=x[i-1]===y[j-1]?d[i-1][j-1]+1:Math.max(d[i-1][j],d[i][j-1]);return y.length?d[x.length][y.length]/Math.max(y.length,x.length):0}
-const cmd=t=>{const w=words(t||'').join(' ');return w==='stop'||w==='next'?w:''};
-async function play(){
-  const me=++turn,live=()=>on&&me===turn;
-  const lock2=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch{}};lock2();
-  while(live()&&at<cards.length){
-    const [ko,en]=cards[at],time=2500+words(en).length*550;
-    show('hear','들으세요',ko);await speak(ko,'ko-KR');if(!live())return;
-    show('talk','말하세요','');let said=await hear(time);if(!live())return;
-    if(cmd(said)==='stop')return pause();
-    if(cmd(said)!=='next'){
-      const ok=said!==null&&score(said,en)>=.75;
-      show('hear',ok?'좋아요!':'이렇게요',en);if(ok)await speak('좋아요.','ko-KR',1.1);if(!live())return;
-      await speak(en,'en-US',.9);if(!live())return;
-      if(!ok){show('talk','따라 하세요',en);said=await hear(time);if(!live())return;if(cmd(said)==='stop')return pause();
-        show('hear','한 번 더',en);await speak(en,'en-US',.9);if(!live())return}
-    }
-    at++;await sleep(500);
-  }
-  if(!live())return;
-  on=false;at=0;show('hear','끝났어요','한 번 더 하려면 화면을 누르세요.');$('left').textContent='';await speak('다 했어요. 수고했어요.','ko-KR');try{lock?.release()}catch{}
-}
-function pause(){on=false;turn++;speechSynthesis.cancel();try{rec?.abort()}catch{}wake?.();show('stop','멈췄어요','다시 하려면 화면을 누르세요.');try{lock?.release()}catch{}}
-$('go').onclick=()=>{
-  if(!('speechSynthesis' in window)){$('note').textContent='이 브라우저는 소리를 낼 수 없어요. 크롬이나 사파리로 열어 주세요.';return}
-  $('start').hidden=true;$('run').hidden=false;document.documentElement.requestFullscreen?.().catch(()=>{});on=true;play();
+const QUIT={},NEXT={};
+const ck=id=>{if(!on||id!==turn)throw QUIT};
+/* 한 번의 진행에 쓰는 도구. 멈추면 QUIT, "next"면 NEXT */
+function kit(){const id=turn;return{
+  ko:async t=>{show('hear','듣기');await speak(t,'ko-KR');ck(id)},
+  en:async(t,r=.9)=>{show('hear','듣기');await speak(t,'en-US',r);ck(id)},
+  me:async(ms,lang,long)=>{show('talk','말하기');await beep();ck(id);const v=await hear(ms,lang,long);ck(id);const w=words(v||'').join(' ');if(w==='stop'||/^(멈춰|그만)/.test(v||'')){pause();throw QUIT}if(w==='next')throw NEXT;return v},
+  gap:async ms=>{await sleep(ms);ck(id)}}}
+const time=en=>2500+words(en).length*550;
+async function each(key,list,f){for(;spot[key]<list.length;spot[key]++){$('left').textContent=`${NAME[key]} ${spot[key]+1} / ${list.length}`;try{await f(list[spot[key]],spot[key])}catch(e){if(e!==NEXT)throw e}}spot[key]=0}
+const PLAY={
+  /* 복습: 한국어를 듣고 영어로 말한다 */
+  review:async k=>{
+    if(!my.r.length){await k.ko('아직 복습할 말이 없어요. 예습부터 할게요.');mode='preview';return PLAY.preview(k)}
+    if(!spot.review)await k.ko('복습이에요. 한국어를 듣고, 삐 소리 뒤에 영어로 말하세요.');
+    await each('review',my.r,async([ko,en])=>{
+      await k.ko(ko);let v=await k.me(time(en));
+      if(v!==null&&score(v,en)>=.75){await k.ko('좋아요.');await k.en(en)}
+      else{await k.ko('이렇게 말해요.');await k.en(en);await k.me(time(en));await k.en(en)}
+      await k.gap(500)})},
+  /* 예습: 뜻과 느낌을 먼저 듣고, 따라 하고, 혼자 말해 본다 */
+  preview:async k=>{
+    const L=(my.n.length?my.n:[0,1,2].map(i=>NEW[(set*3+i)%NEW.length]));
+    if(!spot.preview)await k.ko('예습이에요. 새 표현을 듣고 따라 하세요.');
+    await each('preview',L,async([ko,en,note])=>{
+      await k.ko(ko);await k.en(en,.75);if(note)await k.ko(note);
+      await k.en(en);await k.me(time(en));await k.en(en);await k.me(time(en));
+      await k.ko('이제 혼자 해 보세요. '+ko);const v=await k.me(time(en));
+      if(v!==null&&score(v,en)>=.75)await k.ko('좋아요.');await k.en(en);await k.gap(500)})},
+  /* 자유롭게 말하기: 정답 없이 길게 말한다 */
+  free:async k=>{
+    const T=TALK[set%TALK.length],L=my.q?[my.q,...T].map(x=>[x[0],x[1],x[2]]):T;
+    if(!spot.free)await k.ko('자유롭게 말하기예요. 정답은 없어요. 영어 질문을 듣고 편하게 말하세요.');
+    await each('free',L,async([q,en,ko],i)=>{
+      await k.en(q);let v=await k.me(8000,'en-US',true);
+      if(v===''){await k.ko('막히면 이렇게 시작해요. '+ko);await k.en(en);await k.en(q);v=await k.me(8000,'en-US',true)}
+      await k.en(v===''?"That's okay. Let's move on.":['Oh, I see.','That sounds good.','Thanks for telling me.'][i%3],1)});
+    set++}
 };
-$('run').onclick=()=>{if(on)pause();else{on=true;play()}};
+/* 끝나면 다음에 할 것을 말로 고른다 */
+async function choose(k){
+  $('left').textContent='';if(!mic){const i=ORDER.indexOf(mode)+1;return ORDER[i]||null}
+  for(let i=0;i<2;i++){await k.ko(i?'복습, 예습, 자유. 하나만 말해 주세요.':'끝났어요. 다음은 복습, 예습, 자유 중에 무엇을 할까요?');const v=(await k.me(4000,'ko-KR').catch(e=>{if(e===NEXT)return '';throw e}))||'';
+    if(/복습/.test(v))return 'review';if(/예습/.test(v))return 'preview';if(/자유|프리/.test(v))return 'free';if(/끝|아니|됐/.test(v))return null}
+  return null}
+async function go(){
+  turn++;on=true;navigator.wakeLock?.request('screen').then(x=>{if(on)lock=x;else x.release()}).catch(()=>{});const k=kit();
+  try{for(;;){await PLAY[mode](k);const n=await choose(k);if(!n)break;mode=n}await k.ko('수고했어요.');off();show('hear','끝');$('left').textContent='한 번 더 하려면 화면을 누르세요.'}
+  catch(e){if(e!==QUIT){off();show('stop','멈춤');throw e}}
+}
+function off(){on=false;turn++;try{lock?.release()}catch{}lock=null}
+function pause(){off();speechSynthesis.cancel();try{rec?.abort()}catch{}wake?.();show('stop','멈춤');$('left').textContent='다시 하려면 화면을 누르세요.'}
+$('start').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(!('speechSynthesis' in window)){$('note').textContent='이 브라우저는 소리를 낼 수 없어요. 크롬이나 사파리로 열어 주세요.';return}
+  try{au=new (window.AudioContext||window.webkitAudioContext)();au.resume?.()}catch{}
+  mode=b.dataset.m;$('start').hidden=true;$('run').hidden=false;document.documentElement.requestFullscreen?.().catch(()=>{});go()};
+$('run').onclick=()=>{if(on)pause();else go()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&on)pause()});
 if('speechSynthesis' in window)speechSynthesis.getVoices();
 if(!Rec)$('note').textContent='이 브라우저는 말을 알아듣지 못해요. 대신 말할 시간을 주고 답을 들려줘요.';
