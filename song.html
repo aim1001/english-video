@@ -22,8 +22,8 @@ h2{font-size:22px;margin:28px 0 0}textarea{font:inherit;width:100%;min-height:12
 .wide{width:100%;margin-top:10px}.star{background:#1f1a2b;color:#ffe1a8;border-radius:8px;padding:2px 10px;margin-left:6px}#auto{width:100%;font-size:21px;font-weight:700;min-height:64px;margin-top:12px}
 #car{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;background:#14111c;color:#fff}#car.talk{background:#0b6b3a}#car.stop{background:#7a2d12}
 #cgo{flex:1;min-height:0;background:none;color:inherit;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}#cst{font-size:clamp(48px,17vw,140px);font-weight:800;line-height:1.1}#csub{font-size:20px}
-#cbox{height:200px;flex:none;background:#000}#cbox iframe{width:100%;height:100%;border:0;display:block}#car.mine{background:#2b3f9e}#ctip{flex:none;min-height:56px;padding:12px 20px max(16px,env(safe-area-inset-bottom));text-align:center}
-@media(orientation:landscape) and (max-height:560px){#car{display:grid;grid-template-columns:1fr 356px;grid-template-rows:1fr auto}#cgo{grid-row:1/3}#cst{font-size:clamp(40px,10vw,90px)}}
+#cbox{height:200px;flex:none;background:#000}#cbox iframe{width:100%;height:100%;border:0;display:block}#car.mine{background:#2b3f9e}#csing{flex:none;margin:0 20px 14px;background:#ffffff30;color:#fff}#clist{position:absolute;inset:0;overflow:auto;background:#ff7f50;color:#1f1a2b;padding:16px 20px 40px}#clist h2{margin-top:0}#cl{display:grid;gap:8px;margin:14px 0}#cl button{text-align:left}button:disabled{opacity:.6;cursor:default}#cback{width:100%;background:#1f1a2b;color:#fff}#ctip{flex:none;min-height:56px;padding:12px 20px max(16px,env(safe-area-inset-bottom));text-align:center}
+@media(orientation:landscape) and (max-height:560px){#car{display:grid;grid-template-columns:1fr 356px;grid-template-rows:auto 1fr auto}#cgo{grid-row:1/4}#csing{margin:8px 20px}#cbox{grid-column:2}#ctip{grid-column:2;grid-row:3;min-height:44px}#cst{font-size:clamp(40px,10vw,90px)}}
 </style></head><body><main>
 <h1 id="ti">노래로 배우기</h1>
 <div id="box"><div id="yt"></div></div>
@@ -35,21 +35,21 @@ h2{font-size:22px;margin:28px 0 0}textarea{font:inherit;width:100%;min-height:12
 <div id="work" hidden><button class="go" id="auto">따라 하기</button><div class="row"><button id="mine" hidden>내 목소리 다시 듣기</button><button id="next">다음</button></div><button id="find" class="wide">노래에서 이 말 찾기</button><details id="more"><summary>하나씩 하기</summary><div id="steps"><button data-s="0">노래로 듣기</button><button data-s="1">천천히 읽어 주기</button><button data-s="2">보통 빠르기</button><button data-s="3">발음 확인</button><button data-s="4" style="grid-column:1/-1">빨리 묶이는 말 연습</button></div><div class="row"><button id="prev">앞으로</button><button id="chg">다른 영상으로</button></div></details></div>
 <section id="all"><h2 id="lh">노래 전체</h2><p id="cnt"></p><div id="list"></div><details id="paste" hidden><summary id="ps">유튜브 스크립트로 전체 가사 보기</summary><p>컴퓨터 유튜브에서 영상 설명의 더보기 → 스크립트 표시를 누르고, 시간까지 모두 복사해서 넣으세요. 이 기기에만 저장돼요.</p><textarea id="scr" aria-label="유튜브 스크립트" maxlength="20000"></textarea><button class="go wide" id="sets">전체 가사로 연습하기</button></details></section>
 </main>
-<div id="car" class="stop" hidden><button id="cgo"><span id="cst">시작</span><span id="csub">출발 전에 한 번 누르세요</span></button><div id="cbox"></div><p id="ctip"></p></div>
+<div id="car" class="stop" hidden><button id="cgo"><span id="cst">시작</span><span id="csub">출발 전에 한 번 누르세요</span></button><button id="csing">노래 부르기</button><div id="cbox"></div><p id="ctip"></p><div id="clist" hidden><h2>어떤 노래를 부를까요?</h2><p>1소절, 2소절, 4소절로 늘려요. 출발 전에 고르세요.</p><div id="cl"></div><button id="cback">돌아가기</button></div></div>
 <script>
 /* 가사는 앱이 주소의 # 뒤에 넣어 보낸다. # 뒤는 서버로 가지 않는다. 이 파일에는 가사를 넣지 않는다 */
 const $=i=>document.getElementById(i),str=(x,n)=>typeof x==='string'?x.trim().slice(0,n):'',Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
 let S=null,T=[],i=0,player=null,ready=false,marking=false,down=null,turn=0,wake=null,rec=null,mic=!!Rec,stopAt=0,playing=null;
 const mem=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
 const say=t=>{$('msg').textContent=t||''};
-let Q=[],car=false;
+let Q=[],car=false,pick=false;
 const readSong=d=>{
   const l=(Array.isArray(d?.l)?d.l:[]).filter(x=>Array.isArray(x)&&str(x[0],200)).slice(0,200).map(x=>[str(x[0],200),str(x[1],200),str(x[2],200),(Array.isArray(x[3])?x[3]:[]).filter(c=>Array.isArray(c)&&str(c[0],60)).slice(0,3).map(c=>[0,1,2,3].map(j=>str(c[j],60))),str(x[4],200),str(x[5],200),...(x[7]>x[6]&&x[6]>=0?[Number(x[6]),Number(x[7])]:[])]);
 return l.length?{t:str(d.t,120)||'노래',v:/^[\w-]{11}$/.test(d.v||'')?d.v:null,o:!!d.o,s:!!d.s,i:Number.isInteger(d.i)&&d.i<l.length?d.i:-1,f:(Array.isArray(d.f)?d.f:[]).slice(0,200).map(x=>{const [a,...b]=String(x).split('|');return [str(b.join('|'),200),a===''?null:Number(a)]}).filter(x=>x[0]),l}:null};
 (function(){let d=null;const h=location.hash.slice(1);
   if(h){try{d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))}catch{}history.replaceState(null,'',location.pathname)}
   try{if(d)sessionStorage.setItem('song',JSON.stringify(d));else d=JSON.parse(sessionStorage.getItem('song'))}catch{}
-  if(d?.car&&Array.isArray(d.q)){Q=d.q.slice(0,8).map(readSong).filter(x=>x?.v);car=Q.length>0;S=Q[0]||null}else S=readSong(d)})();
+  if(d?.car&&Array.isArray(d.q)){pick=!!d.pick;Q=d.q.slice(0,12).map(readSong).filter(x=>x?.v);car=Q.length>0;S=Q[0]||null}else S=readSong(d)})();
 const vid=u=>{try{const x=new URL(u.trim()),H=x.hostname.replace(/^(www|m|music)\./,''),v=H==='youtu.be'?x.pathname.slice(1):H==='youtube.com'?(x.searchParams.get('v')||x.pathname.match(/^\/shorts\/([^/]+)/)?.[1]):'';return /^[\w-]{11}$/.test(v||'')?v:null}catch{return null}};
 const K=()=>'song-'+S.v+'-'+S.l.map(x=>x[0].length).join('.'),has=()=>!!T[i];
 function readTimes(t){const o=[];let at=null;
@@ -135,33 +135,68 @@ $('sets').onclick=()=>{const r=readTimes($('scr').value).filter(x=>/[a-z]/i.test
 let base=null;
 function begin(){base??=S;const f=S.v&&!S.o?mem('script-'+S.v)||(base.f?.length>1?base.f:null):null;S=Array.isArray(f)?whole({...base,v:S.v},f):{...base,v:S.v};{const D=doneSet(),k=S.l.findIndex(l=>!D.has(plain(l[0])));i=Math.max(0,k)}T=mem(K());if(!Array.isArray(T)||!T.some(Boolean))T=S.l.map(x=>x[7]?[x[6],x[7]]:null);marking=false;keep(null);say('');draw();load()}
 window.onYouTubeIframeAPIReady=load;
-/* 자동차 모드: 시작을 한 번 누르면 노래 조금 → 표현마다 뜻, 영어, 내 차례, 예문 → 노래 전체 → 다음 노래. 읽거나 누를 것이 없다 */
+/* 자동차 모드: 시작을 한 번 누르면 배운 말 떠올리기 → 오늘의 말 하나 → 문장으로 늘리기 → 내 목소리 → 노래. 읽거나 누를 것이 없다 */
 let plan=[],pos=0,going=false,began=false,at=0,cur=-1,bad=new Set(),lock=null;
-const SUB={'말하기':'지금 말하세요','내 목소리':'비교해 보세요','듣기':'오늘의 말 하나'};
-const carDraw=(w,sub)=>{const c=$('car');c.className=w==='말하기'?'talk':w==='내 목소리'?'mine':going?'':'stop';$('cst').textContent=w||(going?'듣기':began?'계속':'시작');$('csub').textContent=sub??(going?SUB[w]||'':began?'누르면 이어서 해요':ready?'출발 전에 한 번만 눌러요':'영상을 준비하고 있어요');$('ctip').textContent=going?'화면을 누르면 멈춰요':''};
-/* 한 곡에 말 하나만: 노래 조금 → 뜻과 영어 → 내 차례 → 원어민과 내 목소리 → 한 번 더 → 노래 전체. 내 차례는 소리로 알린다 */
-function carPlan(){plan=[];Q.forEach((s,j)=>{const T=mem('song-'+s.v+'-'+s.l.map(x=>x[0].length).join('.')),[n,by]=s.t.split(/, | - /),i=Math.max(0,s.i),l=s.l[i],c=Array.isArray(T)&&T[i]?.length===2?T[i]:l[7]?[l[6],l[7]]:null;
-  plan.push(['song',j,0,8],...(/[가-힣]/.test(s.t)?[['ko',s.t]]:[['en',n+(by?', by '+by:''),.9]]));if(c)plan.push(['song',j,...c]);if(l[1])plan.push(['ko',l[1]]);
-  for(const t of pieces(l[0]))plan.push(['en',t,.75],['ko','말해 보세요.'],['me',t],['en',t,.95],['mine']);
-  plan.push(['ko','한 번 더 말해 보세요.'],['me',l[0]],['ko','이제 노래를 들어요. 아는 말이 나오면 같이 불러 보세요.'],['song',j,0,0])});plan.push(['ko','오늘 노래가 끝났어요. 수고했어요.'])}
+const TALK=['말하기','떠올리기','내 이야기'];
+const carDraw=(w,sub)=>{const c=$('car');c.className=TALK.includes(w)?'talk':w==='내 목소리'?'mine':going?'':'stop';$('cst').textContent=w||(going?'듣기':began?'계속':'시작');$('csub').textContent=sub??(going?'':began?'누르면 이어서 해요':ready?'출발 전에 한 번만 눌러요':'영상을 준비하고 있어요');$('ctip').textContent=going?'화면을 누르면 멈춰요':'';$('csing').hidden=going||!singable().length};
+/* 배운 말은 이 기기에만 둔다: {k,en,ko,ex,exko,day,r1,r3,r10}. 다음 날 떠올리고, 3일 뒤 내 이야기로 말하고, 10일 뒤 한 번 더 떠올린다 */
+const today=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)},learned=()=>{const a=mem('ride');return Array.isArray(a)?a.filter(x=>x&&x.en&&Number.isFinite(x.day)):[]};
+const learn=w=>mem('ride',[...learned().filter(x=>x.k!==w.k),{...w,day:today(),r1:0,r3:0,r10:0}].slice(-300)),mark=(k,f)=>mem('ride',learned().map(x=>x.k===k?{...x,[f]:today()}:x));
+/* 새 말 후보: 표현 묶음은 모두, 가사가 있는 노래는 가사 대신 별표 말로 만든 일상 예문 하나만 */
+const wordsOf=s=>s.l.filter((l,n)=>l[1]&&(s.s||n===Math.max(0,s.i))).map(l=>!s.s&&l[4]&&l[5]?{k:plain(l[4]),en:l[4],ko:l[5],ex:'',exko:''}:{k:plain(l[0]),en:l[0],ko:l[1],ex:l[4],exko:l[5]});
+function newWord(){const L=learned(),have=new Set(L.map(x=>x.k));if(!pick&&L.some(x=>x.day===today()))return null;
+  for(let j=0;j<(pick?1:Q.length);j++){const w=wordsOf(Q[j]).find(x=>!have.has(x.k));if(w)return {w,j}}
+  if(pick)return null;const old=L.filter(x=>x.r3).sort((a,b)=>a.day-b.day)[0];if(old){const j=Q.findIndex(s=>wordsOf(s).some(x=>x.k===old.k));return {w:old,j:Math.max(0,j)}}return null}
+const EN=(x,y,s)=>({k:'en',x,y,s}),KO=(x,s)=>({k:'ko',x,s}),ME=(x,s,w,ms)=>({k:'me',x,s,w,ms}),SONG=(j,a,b,s)=>({k:'song',j,a,b,s}),MINE={k:'mine',s:'비교해 보세요'},DID=f=>({k:'did',f});
+const clean=t=>t.replace(/\s*\([^)]*\)/g,'').replace(/^~/,'');
+function recall(x,when,f){const q=x.exko||x.ko,a=x.exko?x.ex:x.en;return [KO(when+' 말이에요. 영어로 말해 보세요.',when+' 말'),KO(clean(q),when+' 말'),ME(a,when+' 말','떠올리기',3500+words(a).length*500),EN(a,.85,'답'),KO('한 번 더.','답'),ME(a,'한 번 더','말하기'),DID(()=>mark(x.k,f))]}
+function carPlan(){const D=today(),L=learned().sort((a,b)=>a.day-b.day),n=newWord(),j0=n?n.j:0;plan=[SONG(j0,0,8,Q[j0].t)];
+  for(const x of L.filter(x=>x.day<D&&!x.r1).slice(0,2))plan.push(...recall(x,D-x.day===1?'어제 배운':'며칠 전에 배운','r1'));
+  const ten=L.find(x=>D-x.day>=10&&x.r3&&x.r3<D&&!x.r10);if(ten)plan.push(...recall(ten,'전에 배운','r10'));
+  const st=L.find(x=>D-x.day>=3&&x.r1&&x.r1<D&&!x.r3);
+  if(st)plan.push(KO('이번에는 내 이야기예요. 먼저 들어 보세요. '+clean(st.exko||st.ko),'내 이야기로'),EN(st.ex||st.en,.8,'내 이야기로'),KO('한두 낱말만 바꿔서, 내 이야기로 말해 보세요.','내 이야기로'),ME(st.ex||st.en,'한두 낱말만 바꿔요','내 이야기',8000),KO('생각이 안 나면 그대로 말해도 돼요.','내 이야기로'),EN(st.ex||st.en,.9,'내 이야기로'),ME(st.ex||st.en,'그대로 말해도 돼요','말하기'),DID(()=>mark(st.k,'r3')));
+  if(n){const w=n.w,p=pieces(w.en),r=p.length>1?p:[w.en,w.en,w.en],s='오늘의 말 하나';plan.push(KO('오늘의 말이에요. '+clean(w.ko),s));
+    r.forEach((x,k)=>plan.push(EN(x,k===2?.95:.75,s),...(k?[]:[KO('말해 보세요.',s)]),ME(x,s,'말하기')));
+    if(w.ex)plan.push(KO('이제 문장으로 말해요. '+clean(w.exko||''),'문장으로'),EN(w.ex,.8,'문장으로'),ME(w.ex,'문장으로','말하기'),EN(w.ex,.95,'문장으로'),ME(w.ex,'문장으로','말하기'));
+    plan.push(EN(w.ex||w.en,.95,'원어민'),MINE,DID(()=>learn(w)))}
+  else{const x=L.filter(x=>x.day===D&&(!pick||wordsOf(Q[0]).some(q=>q.k===x.k))).at(-1);if(x)plan.push(...recall(x,'오늘 배운','r0'))}
+  plan.push(KO('이제 노래를 들어요. 배운 말을 찾아보세요.','노래'));
+  /* 도착할 때까지 노래가 이어진다. 세 바퀴면 한 시간이 넘는다 */
+  for(let c=0;c<3;c++)for(let q=0;q<Q.length;q++){const j=(j0+q)%Q.length;plan.push(SONG(j,0,0,c||q?Q[j].t:'오늘의 말을 찾아보세요'))}
+  return j0}
+/* 노래 부르기: 가사가 이어지는 노래만. 1소절 3번 → 2소절 2번 → 4소절 한 번 → 노래 */
+const lyric=s=>{const f=mem('script-'+s.v);return Array.isArray(f)&&f.length>1?whole({...s,i:-1},f).l.filter(l=>f.some(r=>r[0]===l[0])):s.s?[]:s.l};
+const singable=()=>Q.map((s,j)=>j).filter(j=>lyric(Q[j]).length>1);
+function singPlan(j){const s=Q[j],L=lyric(s),n=Math.ceil(L.length/4),g0=Math.min(n-1,Math.max(0,Number(mem('sing-'+s.v))||0));plan=[SONG(j,0,8,s.t)];let timed=true;
+  for(let g=g0;g<n;g++){const B=L.slice(g*4,g*4+4),no=k=>g*4+k+1,t=B.map(l=>l[0]);
+    for(let a=0;a<B.length;a+=2){const two=t.slice(a,a+2);two.forEach((x,b)=>{const s=no(a+b)+'소절';if(B[a+b][1])plan.push(KO(clean(B[a+b][1]),s));[.75,.75,.95].forEach((v,c)=>plan.push(EN(x,v,s),...(!c&&g===g0&&!a&&!b?[KO('말해 보세요.',s)]:[]),ME(x,s,'말하기')));plan.push(MINE)});
+      if(two.length>1){const s=no(a)+', '+no(a+1)+'소절 이어서',x=two.join(', ');plan.push(KO('두 소절을 이어서 말해요.',s));for(const v of [.8,.95])plan.push(EN(x,v,s),ME(x,s,'말하기'))}}
+    if(t.length>2){const s=t.length+'소절 이어서';plan.push(KO('이제 모두 이어서 해요. 듣고 바로 따라 하세요.',s));for(const x of t)plan.push(EN(x,.95,s),ME(x,s,'말하기'))}
+    if(B.every(l=>l[7]))plan.push(KO('노래에 맞춰 불러 보세요.','노래'),SONG(j,B[0][6],B.at(-1)[7],'같이 불러 보세요'));else timed=false;
+    plan.push(DID(()=>mem('sing-'+s.v,g+1<n?g+1:0)))}
+  plan.push(KO('이제 노래를 끝까지 들어요. 같이 불러 보세요.','노래'),SONG(j,0,0,'같이 불러 보세요'));return j}
 /* [a,b]를 튼다. b가 0이면 끝까지. 멈췄다 이으면 멈춘 곳부터. 소리가 안 나면 처음에는 눌러 달라고 하고, 그 뒤에는 건너뛴다 */
 const carSing=(j,a,b)=>new Promise(r=>{const v=Q[j].v,me=turn;if(bad.has(j))return r();
   const from=at||a;if(cur!==j){cur=j;player.loadVideoById(v,from)}else player.seekTo(from,true);player.playVideo();
   let last=-1,idle=0,moved=false,asked=false;const k=setInterval(()=>{const st=player.getPlayerState(),t=player.getCurrentTime(),d=player.getDuration?.()||0,stop=b||(d?d-.8:1e9);
     if(me!==turn||bad.has(j))return fin();if(st===1&&Math.abs(t-last)>.02){moved=heard=true;idle=0}else idle+=200;last=t;if(moved&&st===1)at=t;
     if(moved&&(st===0||t>=stop&&t<stop+5)){at=0;player.pauseVideo();return fin()}
-    if(!heard){if(idle>4000&&!asked){asked=true;carDraw('영상 누르기','아래 영상의 재생 버튼을 한 번 눌러 주세요');speak('아래 영상의 재생 버튼을 한 번 눌러 주세요.',1,'ko-KR')}}else{if(asked){asked=false;carDraw('노래',Q[j].t)}if(idle>(st===-1||st===3?35000:12000)){at=0;return fin()}}},200);
+    if(!heard){if(idle>4000&&!asked){asked=true;carDraw('영상 누르기','아래 영상의 재생 버튼을 한 번 눌러 주세요');speak('아래 영상의 재생 버튼을 한 번 눌러 주세요.',1,'ko-KR')}}else{if(asked){asked=false;carDraw('노래',plan[pos]?.s)}if(idle>(st===-1||st===3?35000:12000)){at=0;return fin()}}},200);
   const fin=()=>{clearInterval(k);r()};wake=fin});
 let heard=false;
 const carBad=()=>{bad.add(cur<0?0:cur)};
 async function carRun(){halt();const me=turn;going=began=true;try{lock=await navigator.wakeLock?.request('screen')}catch{}if(me!==turn)return;
-  while(pos<plan.length){const [k,x,y,z]=plan[pos];carDraw(k==='mine'&&voice?'내 목소리':k==='song'?'노래':'듣기',k==='song'?(z===8?Q[x].t:z===0?'아는 말을 찾아보세요':'오늘의 말을 들어 보세요'):undefined);
-    if(k==='song')await carSing(x,y,z);else if(k==='me'){keep(null);const v=await record(talkMs(x)+300,()=>carDraw('말하기'));if(v&&me!==turn)URL.revokeObjectURL(v);else if(v)keep(v)}else if(k==='mine')await playMine();else await speak(x,k==='en'?y:1,k==='en'?'en-US':'ko-KR');
+  while(pos<plan.length){const q=plan[pos],{k,x}=q;if(k==='did'){q.f();pos++;continue}carDraw(k==='mine'&&voice?'내 목소리':k==='song'?'노래':'듣기',q.s);
+    if(k==='song')await carSing(q.j,q.a,q.b);else if(k==='me'){keep(null);const v=await record(q.ms||talkMs(x)+300,()=>carDraw(q.w,q.s));if(v&&me!==turn)URL.revokeObjectURL(v);else if(v)keep(v)}else if(k==='mine')await playMine();else await speak(x,k==='en'?q.y:1,k==='en'?'en-US':'ko-KR');
     if(me!==turn)return;pos++;at=0;await sleep(300);if(me!==turn)return}
   going=began=false;pos=0;lock?.release?.().catch(()=>{});carDraw()}
 function carStop(){halt();going=false;lock?.release?.().catch(()=>{});lock=null;carDraw()}
-$('cgo').onclick=()=>{if(going)return carStop();if(!ready)return carDraw();if(!began){/* 누른 순간에 틀어야 아이폰이 소리를 허락한다 */cur=0;player.playVideo();prime();openMic().then(closeMic)/* 허락은 출발 전에 한 번 묻는다 */}carRun()};
+/* 누른 순간에 틀어야 아이폰이 소리를 허락한다. 마이크도 출발 전에 한 번 묻는다 */
+const carGo=j=>{pos=0;at=0;heard=false;cur=j;halt();prime();player.loadVideoById(Q[j].v,0);openMic().then(closeMic);carRun()};
+$('cgo').onclick=()=>{if(going)return carStop();if(!ready)return carDraw();began?carRun():carGo(carPlan())};
+$('csing').onclick=()=>{$('clist').hidden=false;$('cl').replaceChildren(...Q.map((s,j)=>{const b=document.createElement('button'),n=lyric(s).length;b.textContent=s.t+(n>1?`, ${n}소절`:' (가사를 넣으면 돼요)');b.disabled=n<2;b.onclick=()=>{if(!ready)return;$('clist').hidden=true;carGo(singPlan(j))};return b}));$('cback').focus()};
+$('cback').onclick=()=>{$('clist').hidden=true};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)car?going&&carStop():halt()});
 if('speechSynthesis' in window)speechSynthesis.getVoices();
-if(car){document.querySelector('main').hidden=true;$('car').hidden=false;$('cbox').append($('yt'));carPlan();carDraw();load()}else if(S)begin();else{$('box').hidden=true;say('앱의 "노래로 배우기"에서 노래를 골라 열어 주세요.')}
+if(car){document.querySelector('main').hidden=true;$('car').hidden=false;$('cbox').append($('yt'));carDraw();load()}else if(S)begin();else{$('box').hidden=true;say('앱의 "노래로 배우기"에서 노래를 골라 열어 주세요.')}
 </script><script src="https://www.youtube.com/iframe_api" onerror="document.getElementById('msg').textContent='유튜브를 불러오지 못했어요.'"></script></body></html>
