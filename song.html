@@ -30,9 +30,9 @@ h2{font-size:22px;margin:28px 0 0}textarea{font:inherit;width:100%;min-height:12
 <p id="msg" role="status"></p>
 <div id="link" hidden><p>유튜브 앱에서 이 노래의 <b>공유 → 링크 복사</b>를 누르고 여기에 붙여 넣으세요.</p><div class="row"><input id="url" aria-label="유튜브 링크" autocomplete="off"><button class="go" id="setv">이 영상으로 하기</button></div></div>
 <p id="n"></p><p id="en" aria-live="polite"></p><p id="ko"></p><p id="dots"></p><p id="got" role="status"></p>
-<div id="mark" hidden><button class="go" id="hold">이 소절이 들리는 동안 누르고 있기</button><div class="row"><button id="b10">◀ 10초</button><button id="f10">10초 ▶</button><button id="re">처음부터</button><button id="skip">그만 찾기</button></div></div>
-<div id="work" hidden><button class="go" id="auto">따라 하기</button><button id="next" class="wide">다음 소절</button><button id="mine" class="wide" hidden>내 목소리 다시 듣기</button><button id="four" class="wide" hidden>이번 4소절 이어 듣기</button><button id="find" class="wide">노래에서 이 말 찾기</button></div>
-<section id="all"><div id="day"><h2>몇 번에 나눠 할까요?</h2><p id="cnt"></p><div id="gr"></div></div><h2 id="lh">노래 전체</h2><p>하고 싶은 줄을 누르면 거기부터 해요.</p><div id="list"></div><details id="paste" hidden><summary id="ps">가사 넣기</summary><p>컴퓨터 유튜브에서 영상 설명의 더보기 → 스크립트 표시를 누르고, 시간까지 모두 복사해서 넣으세요. 이 기기에만 저장돼요. 모든 줄의 뜻까지 보려면 앱의 "가사 넣고 노래 전체 하기"에 넣으세요.</p><textarea id="scr" aria-label="유튜브 스크립트" maxlength="20000"></textarea><button class="go wide" id="sets">전체 가사로 연습하기</button></details>
+<div id="mark" hidden><button class="go" id="hold">이 소절이 들리는 동안 누르고 있기</button><div class="row"><button id="b10">◀ 10초</button><button id="f10">10초 ▶</button><button id="re">처음부터</button><button id="skip">건너뛰기</button></div></div>
+<div id="work" hidden><button class="go" id="auto">시작</button><button id="next" class="wide">다음 소절</button><button id="mine" class="wide" hidden>내 목소리 다시 듣기</button><button id="four" class="wide" hidden>이번 4소절 이어 듣기</button></div>
+<section id="all"><div id="day"><h2>몇 구간으로 할까요?</h2><p id="cnt"></p><div id="gr"></div></div><h2 id="lh">노래 전체</h2><p>하고 싶은 줄을 누르면 거기부터 해요.</p><div id="list"></div><details id="paste" hidden><summary id="ps">가사 넣기</summary><p>컴퓨터 유튜브에서 영상 설명의 더보기 → 스크립트 표시를 누르고, 시간까지 모두 복사해서 넣으세요. 이 기기에만 저장돼요. 모든 줄의 뜻까지 보려면 앱의 "가사 넣고 노래 전체 하기"에 넣으세요.</p><textarea id="scr" aria-label="유튜브 스크립트" maxlength="20000"></textarea><button class="go wide" id="sets">전체 가사로 연습하기</button></details>
 <details id="more"><summary>더 보기</summary><p id="tip"></p><div id="ch"></div><div id="steps"><button data-s="0">노래로 듣기</button><button data-s="1">천천히 읽어 주기</button><button data-s="2">보통 빠르기</button><button data-s="3">발음 확인</button><button data-s="4" style="grid-column:1/-1">빨리 묶이는 말 연습</button></div><div class="row"><button id="prev">앞 소절</button><button id="refind">노래에서 다시 찾기</button><button id="chg">다른 영상으로</button></div><div id="pick" hidden><div class="row"><button id="rew">방금 들은 부분 다시</button></div><details><summary>자막에서 마음에 든 소절 연습하기</summary><p>영상에 나온 자막 한 줄을 쓰세요. 일반 음성으로 읽어 줘요.</p><div class="row"><input id="cap" aria-label="자막 한 줄" autocomplete="off" maxlength="200"><button class="go" id="addl">연습에 넣기</button></div></details></div></details></section>
 </main>
 <div id="car" class="stop" hidden><button id="cgo"><span id="cst">시작</span><span id="csub">출발 전에 한 번 누르세요</span></button><div id="copt"><button id="o1">노래 켬</button><button id="o2">내 목소리 켬</button><button id="csing">노래 부르기</button></div><div id="cbox"></div><p id="ctip"></p><div id="clist" hidden><h2>어떤 노래를 부를까요?</h2><p>1소절, 2소절, 4소절로 늘려요. 출발 전에 고르세요.</p><div id="cl"></div><button id="cback">돌아가기</button></div></div>
@@ -63,31 +63,31 @@ function whole(s,rows){let star=-1;const L=rows.map(([x,t,ko],k)=>{const p=' '+p
     return !b?[x,ko||'','',[],'','',...tm]:plain(b[0])===plain(x)?[x,...b.slice(1,6),...tm]:[x,ko||'',b[0]+': '+b[1]+(b[2]?'\n'+b[2]:''),b[3],b[4],b[5],...tm]});
   return {...s,l:L,i:star,full:true}}
 const unit=()=>S.o?'문장':S.s&&!S.full?'표현':'소절';
-function drawList(){const D=doneSet(),ok=S.l.map(l=>D.has(plain(l[0]))),N=Math.ceil(S.l.length/4),now=ok.indexOf(false)<0?-1:Math.floor(ok.indexOf(false)/4);$('all').hidden=marking;$('day').hidden=S.o||N<2;$('paste').hidden=!S.v||S.o;$('lh').textContent=S.full||!S.s?'노래 전체':'배울 말';$('ps').textContent=S.full?'가사 다시 넣기':'가사 넣고 노래 전체 하기';$('cnt').textContent=`${S.l.length}개를 ${N}번에 나눴어요. 하루에 하나면 돼요. 지금까지 ${ok.filter(Boolean).length}개 했어요.`;
-  $('gr').replaceChildren(...Array.from({length:N},(_,g)=>{const a=g*4,z=Math.min(S.l.length,a+4),b=document.createElement('button'),x=document.createElement('b'),all=ok.slice(a,z).every(Boolean);x.textContent=g+1+'번';b.append(x,a+1<z?`${a+1}~${z}`:`${z}`,document.createElement('br'),all?'✓':g===now?'오늘':' ');b.className=all?'done':'';b.setAttribute('aria-current',Math.floor(i/4)===g);b.onclick=()=>{const k=ok.slice(a,z).indexOf(false);go(a+Math.max(0,k))};return b}));
+function drawList(){const D=doneSet(),ok=S.l.map(l=>D.has(plain(l[0]))),N=Math.ceil(S.l.length/4),now=ok.indexOf(false)<0?-1:Math.floor(ok.indexOf(false)/4);$('all').hidden=marking;$('day').hidden=S.o||N<2;$('paste').hidden=!S.v||S.o;$('lh').textContent=S.full||!S.s?'노래 전체':'배울 말';$('ps').textContent=S.full?'가사 다시 넣기':'가사 넣고 노래 전체 하기';$('cnt').textContent=`${S.l.length}개를 ${N}구간으로 나눴어요. 하루에 한 구간이면 돼요. 지금까지 ${ok.filter(Boolean).length}개 했어요.`;
+  $('gr').replaceChildren(...Array.from({length:N},(_,g)=>{const a=g*4,z=Math.min(S.l.length,a+4),b=document.createElement('button'),x=document.createElement('b'),all=ok.slice(a,z).every(Boolean);x.textContent=g+1+'구간';b.append(x,a+1<z?`${a+1}~${z}`:`${z}`,document.createElement('br'),all?'✓':g===now?'오늘':' ');b.className=all?'done':'';b.setAttribute('aria-current',Math.floor(i/4)===g);b.onclick=()=>{const k=ok.slice(a,z).indexOf(false);go(a+Math.max(0,k))};return b}));
   $('list').replaceChildren(...S.l.map((l,k)=>{const b=document.createElement('button'),x=document.createElement('span'),m=document.createElement('small'),d=ok[k];x.textContent=(k===S.i?'⭐ ':'')+l[0];m.textContent=[d?'✓ 했어요':'',k===i?'지금':''].filter(Boolean).join(', ');b.append(x,m);if(d)b.className='done';b.setAttribute('aria-current',k===i);b.onclick=()=>go(k);return b}));
   const c=$('list').children[i];if(c)$('list').scrollTop=Math.max(0,c.offsetTop-120)}
 const go=k=>{halt();keep(null);say('');i=k;draw();$('n').scrollIntoView({block:'center'})};
 /* 가사를 보이는 만큼만: full 전부, half 빈칸 몇 개, none 뜻만, hide 아무것도 없음. 점은 몇 번째 따라 하기인지 */
 let busy=false;
 const halfOf=w=>{const long=w.map((x,k)=>k).filter(k=>w[k].replace(/[^a-z]/gi,'').length>3),h=new Set(long.filter((k,n)=>n%2===0));if(!h.size)h.add(w.length-1);return h};
-function stage(mode='full',k=0,btn='따라 하기',talk=false,text='',ko=''){if(!S)return;const l=S.l[i],w=(text||l[0]).split(/\s+/),h=mode==='half'?halfOf(w):mode==='none'?new Set(w.map((x,n)=>n).slice(l[1]?0:1)):new Set();
+function stage(mode='full',k=0,btn='시작',talk=false,text='',ko=''){if(!S)return;const l=S.l[i],w=(text||l[0]).split(/\s+/),h=mode==='half'?halfOf(w):mode==='none'?new Set(w.map((x,n)=>n).slice(l[1]?0:1)):new Set();
   if(mode==='hide')$('en').textContent='? ? ?';else $('en').replaceChildren(...w.flatMap((x,n)=>{const e=document.createElement('span');e.textContent=x;if(h.has(n)){e.className='bl';e.setAttribute('aria-hidden','true')}return [e,' ']}));
-  $('ko').textContent=mode==='hide'?'무슨 말일까요?':text?ko:l[1];$('dots').replaceChildren(...(busy||k?[0,1,2,3].map(n=>{const e=document.createElement('i');if(n<k)e.className='on';return e}):[]));$('auto').textContent=btn;$('auto').classList.toggle('talk',talk)}
-function head(){$('n').textContent=unit()==='소절'?`${i+1}소절`:`${unit()} ${i+1} / ${S.l.length}`;if(i===S.i){const e=document.createElement('b');e.className='star';e.textContent='⭐ 중요';$('n').append(e)}}
+  $('ko').textContent=mode==='hide'?'무슨 말일까요?':text?ko:l[1];$('dots').replaceChildren(...(busy||k?[0,1,2].map(n=>{const e=document.createElement('i');if(n<k)e.className='on';return e}):[]));$('auto').textContent=btn;$('auto').classList.toggle('talk',talk)}
+function head(){$('n').textContent=unit()==='소절'?`${Math.floor(i/4)+1}구간, ${i+1}소절`:`${unit()} ${i+1} / ${S.l.length}`;if(i===S.i){const e=document.createElement('b');e.className='star';e.textContent='⭐ 중요';$('n').append(e)}}
 function draw(){drawList();
   const l=S.l[i];$('ti').textContent=S.t;$('link').hidden=!!S.v||S.o;$('ch').innerHTML='';if(!marking)for(const c of l[3]||[]){const e=document.createElement('div'),b=document.createElement('b');b.textContent=c[0]+' → '+c[2];e.append(b,document.createElement('br'),c[3]);$('ch').append(e)}$('steps').children[4].hidden=!l[3]?.length;$('steps').children[0].hidden=S.o;$('box').hidden=!S.v;$('pick').hidden=!S.v||S.o;$('mark').hidden=!marking;$('work').hidden=marking;
-  head();stage();$('tip').textContent=l[2]+(l[4]?'\n예: '+l[4]+'\n'+l[5]:'');$('hold').textContent=unit()==='표현'?'들리면 누르기':'시작되면 누르기';$('ti').hidden=marking;$('dots').hidden=marking;$('find').textContent=unit()==='소절'?'노래에서 소절 찾기':'노래에서 이 말 찾기';$('got').textContent='';
-  $('work').classList.remove('fin');$('prev').disabled=!i;$('next').textContent=i+1<S.l.length?'다음 '+unit():'처음으로';$('steps').children[0].disabled=!has();$('chg').hidden=!S.v;$('find').hidden=!S.v||S.o||has();$('refind').hidden=!has();$('mine').hidden=$('four').hidden=true;$('next').classList.remove('go')}
+  head();stage();$('tip').textContent=l[2]+(l[4]?'\n예: '+l[4]+'\n'+l[5]:'');$('hold').textContent=unit()==='표현'?'들리면 누르기':'시작되면 누르기';$('ti').hidden=marking;$('dots').hidden=marking;$('refind').textContent=has()?'노래에서 다시 찾기':'노래에서 찾기';$('got').textContent='';
+  $('work').classList.remove('fin');$('prev').disabled=!i;$('next').textContent=i+1<S.l.length?'다음 '+unit():'처음으로';$('steps').children[0].disabled=!has();$('chg').hidden=!S.v;$('refind').hidden=!S.v||S.o;$('mine').hidden=$('four').hidden=true;$('next').classList.remove('go')}
 /* 노래에서 찾기: 처음부터 틀지 않고 앞 소절이 끝난 곳이나 듣던 곳에서 시작한다. 소절은 한 번 틀어서 이번 묶음을 이어서 찾는다 */
 let first=0;
 const seek=a=>{player.seekTo(Math.max(0,a),true);player.playVideo()};
 function startMark(){const now=ready?player.getCurrentTime()||0:0,end=ready&&player.getDuration?.()||1e9,prev=unit()==='소절'?T.slice(0,i).filter(Boolean).at(-1):null,a=has()?T[i][0]-5:prev?prev[1]-3:now>2&&now<end-3?now-3:0;halt();first=i;marking=true;stopAt=0;draw();markSay();window.scrollTo(0,0);if(ready)seek(a)}
 const markSay=()=>say(unit()==='표현'?'이 말이 들리면 바로 누르세요. 조금 늦어도 돼요.':'이 소절이 시작되면 누르세요. 노래는 멈추지 않아요.');
-function endMark(){marking=false;i=first;mem(K(),T);if(ready)player.pauseVideo();draw();say(has()?'찾았어요. 이제 노래도 같이 나와요.':'')}
+function endMark(){marking=false;i=first;mem(K(),T);if(ready)player.pauseVideo();draw();if(asking)return asking();say(has()?'찾았어요. 이제 노래도 같이 나와요.':'')}
 const press=e=>{e.preventDefault();if(down!==null)return;if(!ready||player.getPlayerState()!==1)return say('먼저 노래를 틀어 주세요. 영상의 재생 버튼을 누르면 돼요.');down=player.getCurrentTime();$('hold').classList.add('on')};
 const release=()=>{if(down===null)return;const s=down,b=player.getCurrentTime();down=null;$('hold').classList.remove('on');const a=Math.max(0,b-s<1.4?s-1.5:s-.6);T[i]=[a,b-s<1.4?a+(unit()==='표현'?5:7):b+.3];if(i&&T[i-1]&&T[i-1][0]<a&&T[i-1][1]>a+.6)T[i-1][1]=a+.6;
-  if(unit()==='소절'&&i%4<3&&i+1<S.l.length&&!T[i+1]){i++;mem(K(),T);draw();markSay()}else endMark()};
+  if(asking)return endMark();if(unit()==='소절'&&i%4<3&&i+1<S.l.length&&!T[i+1]){i++;mem(K(),T);draw();markSay()}else endMark()};
 $('hold').onpointerdown=press;$('hold').onpointerup=$('hold').onpointercancel=release;$('hold').oncontextmenu=e=>e.preventDefault();
 $('hold').onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)press(e)};$('hold').onkeyup=e=>{if(e.key===' '||e.key==='Enter')release()};
 const load=()=>{if(!S?.v||!window.YT?.Player)return;if(ready)return player.cueVideoById(S.v);if(player)return;
@@ -127,21 +127,31 @@ async function step(n){const l=S.l[i];light(n);
   $('got').textContent='';say('지금 따라 말하세요.');const v=await listen(2000+words(l[0]).length*550);say('');if(!v)return;
   const h=words(v),miss=words(l[0]).filter(w=>!h.includes(w));$('got').textContent=miss.length?`들린 말: ${v} (다시 해 볼 말: ${[...new Set(miss)].slice(0,3).join(', ')})`:'좋아요! 모두 들렸어요.'}
 async function run(list){halt();const me=turn;busy=true;$('auto').textContent='멈추기';for(const n of list){await step(n);if(me!==turn)return;await sleep(300);if(me!==turn)return}halt()}
-/* 한 소절: 노래만 듣기 → 또박또박 → 보고 두 번 → 빈칸 → 뜻만 보고 → 내 목소리 → 다시 노래 */
-async function follow(){halt();const me=turn,l=S.l[i],stop=()=>me!==turn;prime();busy=true;$('work').classList.remove('fin');$('mine').hidden=$('four').hidden=true;$('next').classList.remove('go');say('버튼을 누르면 멈춰요.');
-  const hear=async(mode,k,t,r,btn,x,ko)=>{stage(mode,k,btn,false,x,ko);await speak(t,r);if(!stop())await sleep(250)},
-    talk=async(mode,k,t,x,ko)=>{const v=await record(talkMs(t)*(mode==='none'?1.3:1),()=>stage(mode,k,'지금 말하세요',true,x,ko));if(stop()){if(v)URL.revokeObjectURL(v);return}if(v)keep(v);await sleep(250)};
-  if(has()){stage('hide',0,'노래 듣는 중');await sing(T[i]);if(stop())return}
-  await hear('full',0,l[0],.7,'또박또박 듣는 중');if(stop())return;
-  const p=pieces(l[0]);for(const x of p.length>1?p.slice(0,2):p){if(p.length>1){say('나눠서: '+x);await hear('full',0,x,.75,'또박또박 듣는 중');if(stop())return}await talk('full',1,x);if(stop())return}
-  say('버튼을 누르면 멈춰요.');
-  for(const [mode,k,r] of [['full',2,.85],['half',3,.95],['none',4,0]]){if(r){await hear(mode,k-1,l[0],r,'듣는 중');if(stop())return}await talk(mode,k,l[0]);if(stop())return}
-  await hear('full',4,l[0],.95,'원어민 듣는 중');if(stop())return;if(voice){stage('full',4,'내 목소리 듣는 중');await playMine();if(stop())return}
-  if(i===S.i&&l[4]){say('⭐ 중요한 말이라 문장으로 한 번 더 해요.');await hear('full',4,l[4],.85,'또박또박 듣는 중',l[4],l[5]);if(stop())return;const mine=voice;voice=null;await talk('full',4,l[4],l[4],l[5]);keep(mine);if(stop())return}
-  if(has()){say('이제 들리나요? 같이 불러도 좋아요.');stage('full',4,'다시 노래로');await sing(T[i]);if(stop())return}
-  halt();mem(DK(),[...doneSet().add(plain(l[0]))].slice(-400));drawList();const a=Math.floor(i/4)*4,G=T.slice(a,a+4).filter(Boolean),end=!S.o&&(i%4===3||i===S.l.length-1);
-  $('auto').textContent='다시 하기';$('work').classList.add('fin');$('mine').hidden=!voice;$('next').classList.add('go');$('four').hidden=!(end&&G.length===Math.min(4,S.l.length-a)&&G.length>1);
-  if(end&&i+1<S.l.length)$('next').textContent='더 하기';say(end?`${i+1-a}개를 다 했어요. 오늘은 여기까지 해도 좋아요.`:'잘했어요. 다음으로 가세요.')}
+/* 시작 한 번이면 한 구간(4소절)이 이어진다. 소절마다: 읽어 주면 따라 하기 3번 → 내 목소리 → 노래에서 그 부분만 2번 */
+const TIMES=3,SONGS=2,NUM=['','한','두','세','네'];
+let asking=null,warm=false,noSong=false;
+/* 노래 시간을 모르는 소절은 여기서 한 번만 묻는다. 앞 소절 다음부터 틀고, 들릴 때 누르면 다음부터는 그 부분만 나온다 */
+const askTime=()=>new Promise(y=>{const last=Math.max(0,...T.filter((x,n)=>x&&(unit()==='표현'||n<i)).map(x=>x[1]));first=i;marking=true;stopAt=0;asking=()=>{asking=null;y()};wake=()=>asking?.();draw();say('이 말이 노래에 나오면 누르세요. 한 번만 하면 다음부터는 이 부분만 나와요.');window.scrollTo(0,0);seek(last?last-1:0)});
+/* 아이폰은 누른 순간에 틀어야 나중에도 소리를 허락한다. 광고도 이때 지나간다 */
+const warmUp=()=>new Promise(y=>{let n=0;const end=()=>{clearInterval(k);if(player.getPlayerState()===1){warm=true;player.pauseVideo()}y()},k=setInterval(()=>{if(player.getPlayerState()===1||++n>200)end()},150);wake=end;player.playVideo()});
+async function follow(){halt();const me=turn,stop=()=>me!==turn;prime();busy=true;const a=Math.floor(i/4)*4,z=Math.min(S.l.length,a+4)-1,from=i,song=()=>S.v&&!S.o&&ready&&!noSong;
+  $('work').classList.remove('fin');$('mine').hidden=$('four').hidden=true;$('next').classList.remove('go');
+  if(song()&&!warm){stage('full',0,'노래 준비 중');say('광고가 나오면 끝날 때까지 기다려 주세요.');await warmUp();if(stop())return}
+  for(;;){await one(stop,i===from,song);if(stop())return;mem(DK(),[...doneSet().add(plain(S.l[i][0]))].slice(-400));if(i>=z)break;await sleep(500);if(stop())return;i++;keep(null);draw()}
+  const G=T.slice(a,z+1),row=unit()==='소절'&&z>a&&G.length===z-a+1&&G.every(Boolean);
+  if(row&&song()){i=a;head();stage('full',0,'노래 듣는 중');say('이제 이 구간을 이어서 들어요.');await sing([T[a][0],T[z][1]]);if(stop())return;i=z}
+  halt();draw();$('auto').textContent='이 구간 다시 하기';$('work').classList.add('fin');$('mine').hidden=!voice;$('next').classList.add('go');$('four').hidden=!row;$('next').textContent=z+1<S.l.length?'다음 구간':'처음으로';say(`${Math.floor(a/4)+1}구간을 다 했어요. 오늘은 여기까지 해도 좋아요.`)}
+async function one(stop,lead,song){const l=S.l[i],u=unit();say('버튼을 누르면 멈춰요.');
+  stage('full',0,'잘 들어 보세요');await speak(lead?`${NUM[TIMES]} 번 읽어 줄게요. 듣고 따라 하세요.`:`다음 ${u}.`,1.05,'ko-KR');if(stop())return;
+  for(let k=1;k<=TIMES;k++){const p=k===1?pieces(l[0]):[l[0]],mode=k===TIMES?'half':'full';
+    for(const x of p.length>1?p.slice(0,2):p){stage('full',k-1,`듣기 ${k}/${TIMES}`);if(p.length>1)say('나눠서: '+x);await speak(x,[.75,.85,.95][k-1]);if(stop())return;await sleep(200);if(stop())return;
+      const v=await record(talkMs(x),()=>stage(mode,k,`따라 하세요 ${k}/${TIMES}`,true));if(stop()){if(v)URL.revokeObjectURL(v);return}if(v)keep(v);await sleep(200);if(stop())return}
+    if(p.length>1)say('버튼을 누르면 멈춰요.')}
+  if(voice){stage('full',TIMES,'내 목소리');await playMine();if(stop())return}
+  if(!song())return;
+  if(lead){stage('full',TIMES,'이제 노래로');await speak(has()?`이제 노래에서 ${NUM[SONGS]} 번 들어요.`:'이제 노래예요. 이 말이 들리면 누르세요.',1.05,'ko-KR');if(stop())return}
+  if(!has()){await askTime();if(stop())return;if(!has()){noSong=true;return}}
+  for(let k=1;k<=SONGS;k++){stage('full',TIMES,`노래 ${k}/${SONGS}`);say(k===SONGS?'같이 불러 보세요.':'그 부분만 나와요.');await sing(T[i]);if(stop())return;await sleep(300);if(stop())return}}
 $('auto').onclick=()=>busy?(halt(),say('')):follow();
 /* 이번 묶음을 이어서 듣는다. 가사는 노래에 맞춰 넘어간다 */
 $('four').onclick=async()=>{const a=Math.floor(i/4)*4,z=Math.min(S.l.length,a+4)-1;halt();const me=turn;prime();busy=true;i=a;head();stage('full',0,'노래 듣는 중');say('버튼을 누르면 멈춰요.');await sing([T[a][0],T[z][1]]);if(me!==turn)return;halt();i=z;draw();$('next').classList.add('go');say('이어서 들으니 어때요?')};
@@ -149,14 +159,14 @@ $('four').onclick=async()=>{const a=Math.floor(i/4)*4,z=Math.min(S.l.length,a+4)
 setInterval(()=>{if(car||marking||!S||!ready||player.getPlayerState()!==1||!T.length||!T.every(Boolean)||busy&&$('auto').textContent!=='노래 듣는 중'||$('en').textContent==='? ? ?')return;const t=player.getCurrentTime(),k=T.reduce((b,x,n)=>x[0]+.4<=t&&t<x[1]?n:b,-1);if(k<0||k===i)return;i=k;if(busy){head();stage('full',0,'노래 듣는 중');drawList()}else draw()},200);
 $('mine').onclick=()=>{halt();say('');playMine()};
 $('steps').onclick=e=>{const b=e.target.closest('button');if(b){say('');run([+b.dataset.s])}};
-$('next').onclick=()=>go((i+1)%S.l.length);$('prev').onclick=()=>{halt();keep(null);say('');i=Math.max(0,i-1);draw()};
+$('next').onclick=()=>{const on=busy;go((i+1)%S.l.length);if(on)follow()};$('prev').onclick=()=>{halt();keep(null);say('');i=Math.max(0,i-1);draw()};
 $('rew').onclick=()=>{if(!ready||!player.getCurrentTime())return say('먼저 노래를 틀어 주세요.');halt();player.seekTo(Math.max(0,player.getCurrentTime()-6),true);player.playVideo()};
 /* 자막 한 줄을 연습에 더한다. 방금 지나간 6초를 그 소절로 본다 */
-$('addl').onclick=()=>{const x=str($('cap').value,200);if(!/[a-z]{2}/i.test(x))return say('영어 자막 한 줄을 써 주세요.');const t=ready?player.getCurrentTime():0;halt();S.l.push([x,'','',[],'','']);T[S.l.length-1]=t>1?[Math.max(0,t-6),t+.5]:null;i=S.l.length-1;marking=false;mem(K(),T);try{sessionStorage.setItem('song',JSON.stringify(S))}catch{}$('cap').value='';draw();say('넣었어요. 따라 하기를 눌러 보세요.')};
-$('find').onclick=$('refind').onclick=startMark;$('re').onclick=()=>ready&&seek(0);$('b10').onclick=()=>ready&&seek(player.getCurrentTime()-10);$('f10').onclick=()=>ready&&seek(player.getCurrentTime()+10);$('skip').onclick=endMark;
+$('addl').onclick=()=>{const x=str($('cap').value,200);if(!/[a-z]{2}/i.test(x))return say('영어 자막 한 줄을 써 주세요.');const t=ready?player.getCurrentTime():0;halt();S.l.push([x,'','',[],'','']);T[S.l.length-1]=t>1?[Math.max(0,t-6),t+.5]:null;i=S.l.length-1;marking=false;mem(K(),T);try{sessionStorage.setItem('song',JSON.stringify(S))}catch{}$('cap').value='';draw();say('넣었어요. 시작을 눌러 보세요.')};
+$('refind').onclick=startMark;$('re').onclick=()=>ready&&seek(0);$('b10').onclick=()=>ready&&seek(player.getCurrentTime()-10);$('f10').onclick=()=>ready&&seek(player.getCurrentTime()+10);$('skip').onclick=endMark;
 $('chg').onclick=()=>{halt();S.v=null;T=[];draw();$('url').focus()};
 $('setv').onclick=()=>{const v=vid($('url').value);if(!v)return say('유튜브 링크를 넣어 주세요.');S.v=v;try{sessionStorage.setItem('song',JSON.stringify(S))}catch{}$('url').value='';begin()};
-$('sets').onclick=()=>{const r=readTimes($('scr').value).filter(x=>/[a-z]/i.test(x[0])).map(x=>[x[0].slice(0,200),x[1]]).slice(0,200);if(r.length<2)return say('영어 스크립트를 두 줄 이상 넣어 주세요.');halt();mem('script-'+S.v,r);base={...base,v:S.v,f:[]};try{sessionStorage.setItem('song',JSON.stringify(base))}catch{}$('scr').value='';$('paste').open=false;begin();say(r[0][1]===null?'넣었어요. 시간이 없어서 노래는 "노래에서 이 말 찾기"로 맞춰요.':'넣었어요. 노래 시간도 맞췄어요.');$('n').scrollIntoView({block:'center'})};
+$('sets').onclick=()=>{const r=readTimes($('scr').value).filter(x=>/[a-z]/i.test(x[0])).map(x=>[x[0].slice(0,200),x[1]]).slice(0,200);if(r.length<2)return say('영어 스크립트를 두 줄 이상 넣어 주세요.');halt();mem('script-'+S.v,r);base={...base,v:S.v,f:[]};try{sessionStorage.setItem('song',JSON.stringify(base))}catch{}$('scr').value='';$('paste').open=false;begin();say(r[0][1]===null?'넣었어요. 시간이 없어서 노래가 나올 때 소절마다 한 번 눌러야 해요.':'넣었어요. 노래 시간도 맞췄어요.');$('n').scrollIntoView({block:'center'})};
 let base=null;
 function begin(){base??=S;const own=base.f?.length>1&&base.v===S.v,f=S.v&&!S.o?own?base.f:mem('script-'+S.v):null;if(own&&S.v)mem('script-'+S.v,f);S=Array.isArray(f)?whole({...base,v:S.v},f):{...base,v:S.v};{const D=doneSet(),k=S.l.findIndex(l=>!D.has(plain(l[0])));i=Math.max(0,k)}T=mem(K());if(!Array.isArray(T)||!T.some(Boolean))T=S.l.map(x=>x[7]?[x[6],x[7]]:null);marking=false;keep(null);say('');draw();load()}
 window.onYouTubeIframeAPIReady=load;
