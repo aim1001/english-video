@@ -32,7 +32,7 @@ details{margin:12px 0}summary{cursor:pointer;padding:12px 0;font-weight:600}
 <div class="row"><button class="go" id="play">처음부터 보기</button><button id="slow">천천히</button><button id="ko">뜻 숨기기</button><button id="back">목록</button></div>
 <p id="msg" role="status"></p></div>
 <p id="tip"></p><div id="lines"></div><div class="one" id="one"></div>
-<details id="add"><summary>대본 붙여 넣기</summary>
+<details id="add"><summary>문장마다 다시 듣고 싶으면 (안 해도 돼요)</summary>
 <p>PC 유튜브에서 이 쇼츠의 설명을 열고 "스크립트 표시"를 눌러 복사하세요. 없는 영상도 있어요. 시간까지 같이 붙이면 문장마다 다시 들을 수 있어요.</p>
 <textarea id="tx" aria-label="대본"></textarea>
 <div class="row"><button class="go" id="save">저장</button><button id="clear">대본 비우기</button></div></details>
@@ -127,7 +127,7 @@ function show(){
   if(!cur){if(ready)player.pauseVideo();return}
   $('ti').textContent=cur.title;$('who').textContent=cur.who||cur.t;$('box').className=cur.wide?'':'tall';
   $('add').hidden=!cur.mine;$('add').open=false;$('tx').value='';$('ko').hidden=!!cur.mine;$('play').textContent=cur.mine?'처음부터 보기':'장면 보기';
-  $('tip').textContent=cur.l.some(l=>l[2]!==null)?'문장을 누르면 그 문장만 다시 들려요.':cur.l.length?'':'한 번 보고, 두 번째는 따라 말해요.';
+  $('tip').textContent=cur.l.some(l=>l[2]!==null)?'문장을 누르면 그 문장만 다시 들려요.':cur.l.length?'':'영어 자막을 보며 한 번 봐요. 두 번째는 따라 말해요. 자막이 없는 영상도 있어요.';
   $('lines').innerHTML=cur.l.map(([e,k],i)=>`<button data-i="${i}"><b>${mark(e,cur.p[3])}</b>${k?`<span>${esc(k)}</span>`:''}</button>`).join('');
   $('one').innerHTML=(cur.mine?'이 주제에서 자주 쓰는 말이에요. 영상에는 안 나올 수 있어요.':'')+`<b>${esc(cur.p[0])}</b>${esc(cur.p[1])}<br>${esc(cur.p[2])}<br><br>${cur.w.map(x=>esc(x.replace('=',': '))).join('<br>')}`;
   scrollTo(0,0);load();
@@ -135,7 +135,7 @@ function show(){
 function load(){
   if(ready)return player.cueVideoById({videoId:cur.v,startSeconds:cur.a});
   if(player||!window.YT?.Player)return;
-  player=new YT.Player('yt',{videoId:cur.v,playerVars:{start:cur.a,playsinline:1,rel:0},events:{
+  player=new YT.Player('yt',{videoId:cur.v,playerVars:{start:cur.a,playsinline:1,rel:0,cc_load_policy:1,cc_lang_pref:'en',hl:'ko'},events:{
     onReady:()=>{ready=true;if(cur)load();if(cur&&want)run(...want)},
     onStateChange:e=>{if(e.data===0&&cur){load();say('끝났어요. 한 번 더 듣고 따라 말해 보세요.')}},
     onError:()=>say('이 영상은 여기서 틀 수 없어요. 다른 영상을 골라 주세요.')}});
