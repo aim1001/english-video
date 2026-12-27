@@ -24,7 +24,9 @@ h2{font-size:22px;margin:28px 0 0}textarea{font:inherit;width:100%;min-height:12
 #cgo{flex:1;min-height:0;background:none;color:inherit;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}#cst{font-size:clamp(48px,17vw,140px);font-weight:800;line-height:1.1}#csub{font-size:20px;white-space:pre-line}
 #cbox{height:200px;flex:none;background:#000}#cbox iframe{width:100%;height:100%;border:0;display:block}#car.mine{background:#2b3f9e}#copt{flex:none;display:flex;flex-wrap:wrap;gap:8px;margin:0 20px 14px}#copt button{flex:1 1 40%;background:#ffffff30;color:#fff}#copt button[aria-pressed=true]{background:#fff;color:#7a2d12;font-weight:700}#clist{position:absolute;inset:0;overflow:auto;background:#ff7f50;color:#1f1a2b;padding:16px 20px 40px}#clist h2{margin-top:0}#cl{display:grid;gap:8px;margin:14px 0}#cl button{text-align:left}button:disabled{opacity:.6;cursor:default}#cback{width:100%;background:#1f1a2b;color:#fff}#ctip{flex:none;min-height:56px;padding:12px 20px max(16px,env(safe-area-inset-bottom));text-align:center}
 @media(orientation:landscape) and (max-height:560px){#car{display:grid;grid-template-columns:1fr 356px;grid-template-rows:auto 1fr auto}#cgo{grid-row:1/4}#copt{margin:8px 12px}#copt button{padding:6px;min-height:44px;font-size:15px;flex:1 1 28%}#cbox{grid-column:2}#car #cask{grid-column:1;grid-row:3;height:120px}#ctip{grid-column:2;grid-row:3;min-height:44px}#cst{font-size:clamp(40px,10vw,90px)}}
-</style></head><body><main>
+#homev h1{margin-bottom:4px}#lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:14px 0}#lib button{padding:0;overflow:hidden;text-align:left;background:#ffe1a8;display:flex;flex-direction:column}#lib img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#1f1a2b}#lib span{padding:8px 12px 12px;line-height:1.35}#lib b{display:block}#homev label{display:block;margin-top:10px}#tolist{min-height:44px;padding:6px 14px;font-size:15px;margin-bottom:10px}
+</style></head><body><main id="homev" hidden><h1>노래로 배우기</h1><p id="hm" role="status"></p><div id="lib"></div><button class="go wide" id="hcar">차에서 하기</button>
+<details id="addn"><summary>노래 넣기</summary><label for="nt">노래와 가수</label><input id="nt" autocomplete="off" maxlength="120"><label for="nv">유튜브 링크</label><input id="nv" autocomplete="off" maxlength="300"><label for="ns">스크립트 (시간까지 모두)</label><textarea id="ns" maxlength="20000"></textarea><button class="go wide" id="nadd">만들기</button><p>여기서는 한국어 뜻이 안 나와요. 뜻과 캡처 사진은 Claude 앱에서 넣고 보내세요.</p></details><p style="margin-top:16px">노래와 가사는 이 기기에만 저장돼요.</p></main><main id="songv"><button id="tolist">◀ 노래 목록</button>
 <h1 id="ti">노래로 배우기</h1>
 <div id="box"><div id="yt"></div></div>
 <p id="msg" role="status"></p>
@@ -33,9 +35,9 @@ h2{font-size:22px;margin:28px 0 0}textarea{font:inherit;width:100%;min-height:12
 <div id="pr" hidden><div id="parts" role="group" aria-label="구간 고르기"></div><div id="hd"><p id="n"></p><button id="vw" aria-label="가사 보기 바꾸기"></button></div><p id="big"></p><p id="mean"></p><div id="st"></div>
 <div id="ask" hidden><h2>다음으로 갈까요?</h2><button class="go wide" id="yes">예, 다음</button><button class="wide" id="again">아니요, 한 번 더</button><p id="askp"></p></div><button id="fit" class="wide" hidden>노래도 같이 듣기 (처음 한 번 맞추기)</button>
 <div id="bar"><button class="go" id="auto">시작</button></div><div id="lines" role="group" aria-label="묶음 고르기"></div>
-<details id="more"><summary>더 보기</summary><p id="tip"></p><div id="ch"></div><p id="got" role="status"></p><button id="recb" class="wide"></button><button id="qb" class="wide"></button><button id="chk" class="wide">이 묶음 발음 확인</button><button id="refind" class="wide">이 묶음 노래 시간 다시 맞추기</button><button id="chg" class="wide">다른 영상으로</button><details id="paste" hidden><summary>가사 넣기</summary><p>유튜브 스크립트를 시간까지 넣으세요. 뜻까지 보려면 앱의 "가사 넣고 노래 전체 하기"에 넣으세요.</p><textarea id="scr" aria-label="유튜브 스크립트" maxlength="20000"></textarea><button class="go wide" id="sets">이 가사로 연습하기</button></details></details></div>
+<details id="more"><summary>더 보기</summary><p id="tip"></p><div id="ch"></div><p id="got" role="status"></p><button id="recb" class="wide"></button><button id="qb" class="wide"></button><button id="chk" class="wide">이 묶음 발음 확인</button><button id="refind" class="wide">이 묶음 노래 시간 다시 맞추기</button><button id="chg" class="wide">다른 영상으로</button><button id="delsong" class="wide">노래 목록에서 빼기</button><details id="paste" hidden><summary>가사 넣기</summary><p>유튜브 스크립트를 시간까지 넣으세요. 뜻까지 보려면 앱의 "가사 넣고 노래 전체 하기"에 넣으세요.</p><textarea id="scr" aria-label="유튜브 스크립트" maxlength="20000"></textarea><button class="go wide" id="sets">이 가사로 연습하기</button></details></details></div>
 </main>
-<div id="car" class="stop" hidden><button id="cgo"><span id="cst">시작</span><span id="csub">출발 전에 한 번 누르세요</span></button><div id="copt"><button id="o1">노래 켬</button><button id="o2">내 목소리 켬</button><button id="csing">노래 고르기</button><button id="cday">배운 말 복습</button></div><div id="cask" hidden><button id="cagain">한 번 더</button><button id="cyes">다음</button></div><div id="cbox"></div><p id="ctip"></p><div id="clist" hidden><h2>어떤 노래를 할까요?</h2><p>출발 전에 고르세요.</p><div id="cl"></div><button id="cback">돌아가기</button></div></div>
+<div id="car" class="stop" hidden><button id="cgo"><span id="cst">시작</span><span id="csub">출발 전에 한 번 누르세요</span></button><div id="copt"><button id="o1">노래 켬</button><button id="o2">내 목소리 켬</button><button id="csing">노래 고르기</button><button id="cday">배운 말 복습</button><button id="chome">노래 목록</button></div><div id="cask" hidden><button id="cagain">한 번 더</button><button id="cyes">다음</button></div><div id="cbox"></div><p id="ctip"></p><div id="clist" hidden><h2>어떤 노래를 할까요?</h2><p>출발 전에 고르세요.</p><div id="cl"></div><button id="cback">돌아가기</button></div></div>
 <script>
 /* 가사는 앱이 주소의 # 뒤에 넣어 보낸다. # 뒤는 서버로 가지 않는다. 이 파일에는 가사를 넣지 않는다 */
 const $=i=>document.getElementById(i),str=(x,n)=>typeof x==='string'?x.trim().slice(0,n):'',Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -46,10 +48,17 @@ let Q=[],car=false,pick=false;
 const readSong=d=>{
   const l=(Array.isArray(d?.l)?d.l:[]).filter(x=>Array.isArray(x)&&str(x[0],200)).slice(0,200).map(x=>[str(x[0],200),str(x[1],200),str(x[2],200),(Array.isArray(x[3])?x[3]:[]).filter(c=>Array.isArray(c)&&str(c[0],60)).slice(0,3).map(c=>[0,1,2,3].map(j=>str(c[j],60))),str(x[4],200),str(x[5],200),...(x[7]>x[6]&&x[6]>=0?[Number(x[6]),Number(x[7])]:[])]);
 return l.length?{t:str(d.t,120)||'노래',v:/^[\w-]{11}$/.test(d.v||'')?d.v:null,o:!!d.o,s:!!d.s,i:Number.isInteger(d.i)&&d.i<l.length?d.i:-1,f:(Array.isArray(d.f)?d.f:[]).slice(0,200).map(x=>{const [a,b,c]=Array.isArray(x)?[x[1]??'',x[0],x[2]]:String(x).split('|');return [str(b,200),a===''||!Number.isFinite(Number(a))?null:Number(a),str(c,200)]}).filter(x=>x[0]),l}:null};
+/* 내 노래: 앱에서 연 노래와 여기서 넣은 노래. 이 기기에만 둔다 */
+const sid=s=>s.v||s.t,lib=()=>{const a=mem('lib');return Array.isArray(a)?a.map(readSong).filter(Boolean):[]};
+/* 새로 온 것에 가사가 없으면 있던 가사를 지킨다 */
+function saveSongs(A){const L=lib();for(const s of A){const k=L.findIndex(x=>sid(x)===sid(s));if(k<0)L.push(s);else if(s.f.length>1||L[k].f.length<2)L[k]=s}mem('lib',L.slice(-60));return lib().length>=L.length}
+let sent=0,saved=true;
 (function(){let d=null;const h=location.hash.slice(1);
   if(h){try{d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))}catch{}history.replaceState(null,'',location.pathname)}
+  if(Array.isArray(d?.all)){const A=d.all.slice(0,60).map(readSong).filter(Boolean);sent=A.length;saved=saveSongs(A);try{sessionStorage.removeItem('song')}catch{}return}
+  const fresh=!!d;
   try{if(d)sessionStorage.setItem('song',JSON.stringify(d));else d=JSON.parse(sessionStorage.getItem('song'))}catch{}
-  if(d?.car&&Array.isArray(d.q)){pick=!!d.pick;Q=d.q.slice(0,12).map(readSong).filter(x=>x?.v);car=Q.length>0;S=Q[0]||null}else S=readSong(d)})();
+  if(d?.car&&Array.isArray(d.q)){pick=!!d.pick;Q=d.q.slice(0,12).map(readSong).filter(x=>x?.v);car=Q.length>0;S=Q[0]||null}else{S=readSong(d);if(fresh&&S&&!S.o)saveSongs([S])}})();
 const vid=u=>{try{const x=new URL(u.trim()),H=x.hostname.replace(/^(www|m|music)\./,''),v=H==='youtu.be'?x.pathname.slice(1):H==='youtube.com'?(x.searchParams.get('v')||x.pathname.match(/^\/shorts\/([^/]+)/)?.[1]):'';return /^[\w-]{11}$/.test(v||'')?v:null}catch{return null}};
 const K=(s=S)=>'song-'+s.v+'-'+s.l.map(x=>x[0].length).join('.'),times=s=>{const t=mem(K(s));return Array.isArray(t)&&t.some(Boolean)?t:s.l.map(x=>x[7]?[x[6],x[7]]:null)};
 function readTimes(t){const o=[];let at=null;
@@ -257,7 +266,17 @@ $('cgo').onclick=()=>{if(going)return carStop();if(!ready&&opt.s)return carDraw(
 $('cday').onclick=()=>{if(ready||!opt.s)carGo(carPlan())};
 $('csing').onclick=()=>{$('clist').hidden=false;$('cl').replaceChildren(...Q.map((s,j)=>{const b=document.createElement('button'),n=full(s)?.l.length||0;b.textContent=s.t+(n>1?`, ${n}소절`:' (가사를 넣으면 돼요)');b.disabled=n<2;b.onclick=()=>{if(!ready&&opt.s)return;$('clist').hidden=true;carSong(j)};return b}));$('cback').focus()};
 $('cback').onclick=()=>{$('clist').hidden=true};
+const goTo=d=>{try{d?sessionStorage.setItem('song',JSON.stringify(d)):sessionStorage.removeItem('song')}catch{}location.reload()};
+const hsay=x=>{$('hm').textContent=x};
+function home(){const L=lib();$('songv').hidden=true;$('homev').hidden=false;$('hcar').hidden=!L.some(s=>s.v);
+  hsay(!saved?'이 기기에 저장하지 못했어요. 개인정보 보호 창이면 보통 창에서 열어 주세요.':sent?`노래 ${sent}개를 넣었어요.`:L.length?'':'아직 노래가 없어요. Claude 앱의 "노래로 배우기"에서 "웹으로 보내기"를 누르거나, 아래에서 넣으세요.');$('addn').open=!L.length;
+  const row=s=>{const F=full(s),D=new Set(mem('done-'+sid(s))||[]),A=F?.l||[],n=A.filter(l=>D.has(plain(l[0]))).length;return{s,own:A.length>1,p:A.length>1?n===A.length?'다 했어요 ✓':n?`${Math.max(1,Math.round(n/A.length*100))}% 했어요`:'노래 전체':'짧은 표현'}};
+  $('lib').replaceChildren(...L.map(row).sort((a,b)=>b.own-a.own).map(({s,p})=>{const b=document.createElement('button'),x=document.createElement('span'),n=document.createElement('b');if(s.v){const g=document.createElement('img');g.alt='';g.loading='lazy';g.src=`https://i.ytimg.com/vi/${s.v}/mqdefault.jpg`;b.append(g)}n.textContent=s.t;x.append(n,p);b.append(x);b.onclick=()=>goTo(s);return b}))}
+$('tolist').onclick=$('chome').onclick=()=>{halt();goTo(null)};
+$('hcar').onclick=()=>{const L=lib().filter(s=>s.v);goTo({car:1,q:[...L.filter(s=>s.f.length>1),...L.filter(s=>s.f.length<2)].slice(0,12)})};
+$('delsong').onclick=()=>{if(!confirm('이 노래를 목록에서 뺄까요? 가사도 이 기기에서 지워져요.'))return;halt();mem('lib',lib().filter(x=>sid(x)!==sid(base)));try{localStorage.removeItem('script-'+base.v)}catch{}goTo(null)};
+$('nadd').onclick=()=>{const v=vid($('nv').value),r=readTimes($('ns').value).filter(x=>/[a-z]/i.test(x[0])).slice(0,200),n=$('nt').value.trim();if(!n)return hsay('노래와 가수를 써 주세요.');if(!v)return hsay('유튜브 링크를 넣어 주세요.');if(r.length<2)return hsay('영어 스크립트를 두 줄 이상 넣어 주세요.');const s=readSong({t:n,v,i:0,l:[[r[0][0].slice(0,200)]],f:r});if(!saveSongs([s]))return hsay('이 기기에 저장하지 못했어요.');goTo(s)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)car?going&&carStop():halt()});
 if('speechSynthesis' in window)speechSynthesis.getVoices();
-if(car){document.querySelector('main').hidden=true;$('car').hidden=false;$('cbox').append($('yt'));carDraw();load()}else if(S)begin();else{$('box').hidden=true;say('앱의 "노래로 배우기"에서 노래를 골라 열어 주세요.')}
+if(car){$('songv').hidden=true;$('car').hidden=false;$('cbox').append($('yt'));carDraw();load()}else if(S)begin();else home();
 </script><script src="https://www.youtube.com/iframe_api" onerror="document.getElementById('msg').textContent='유튜브를 불러오지 못했어요.'"></script></body></html>
