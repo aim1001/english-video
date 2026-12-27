@@ -53,7 +53,7 @@ function hear(ms,lang='en-US',long){
   return new Promise(r=>{
     let got='',k,z,done=false;const q=rec=new Rec();q.lang=lang;q.interimResults=true;q.continuous=!!long;
     const fin=v=>{if(done)return;done=true;clearTimeout(k);clearTimeout(z);try{q.abort()}catch{}rec=null;r(v)},end=()=>fin(got);
-    q.onresult=e=>{got=[...e.results].map(x=>x[0].transcript).join(' ').trim();if(long){clearTimeout(k);clearTimeout(z);z=setTimeout(end,3000)}else if(e.results[e.results.length-1].isFinal)end()};
+    q.onresult=e=>{got=[...e.results].map(x=>x[0].transcript.trim()).reduce((a,x)=>!a||x.startsWith(a)?x:a+' '+x,'');if(long){clearTimeout(k);clearTimeout(z);z=setTimeout(end,3000)}else if(e.results[e.results.length-1].isFinal)end()};
     q.onerror=e=>{if(/not-allowed|service|audio-capture|language/.test(e.error)&&!done){mic=false;done=true;clearTimeout(k);clearTimeout(z);rec=null;sleep(ms).then(()=>r(null))}else end()};
     q.onend=end;k=setTimeout(end,ms+4000);wake=end;try{q.start()}catch{end()}});
 }
