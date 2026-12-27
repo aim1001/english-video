@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="strict-origin-when-cross-origin">
+<title>노래로 배우기</title>
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#ff7f50;color:#1f1a2b;font:17px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:720px;margin:auto;padding:16px max(16px,4vw) 48px}
+h1{font-size:26px;line-height:1.2;margin:0 0 12px}p{margin:0}
+#box{aspect-ratio:16/9;background:#1f1a2b;border-radius:16px;overflow:hidden;color:#fff;display:grid;place-items:center}#box iframe{width:100%;height:100%;border:0}
+button,input{font:inherit;min-height:52px;border:0;border-radius:14px;padding:10px 16px;background:#ffd9c9;color:#1f1a2b}button{cursor:pointer}button.go{background:#1f1a2b;color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid #4f6bff;outline-offset:2px}
+input{width:100%;background:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.row>*{flex:1 1 auto}
+#msg{min-height:28px;margin-top:8px}
+#n{margin-top:12px}#en{font-size:clamp(28px,7.5vw,42px);font-weight:700;line-height:1.25}#ko{font-size:20px}
+#tip{background:#ffe1a8;border-radius:14px;padding:10px 14px;margin-top:10px}#ch{display:grid;gap:8px;margin-top:10px}#ch div{background:#1f1a2b;color:#fff;border-radius:14px;padding:10px 14px}#ch b{font-size:22px}#ch:empty,#tip:empty,#got:empty{display:none}#got{margin-top:8px}
+#hold{width:100%;min-height:120px;font-size:22px;font-weight:700;margin-top:12px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#hold.on{background:#0b6b3a}
+#steps{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}#steps button.on{background:#0b6b3a;color:#fff}
+#auto{width:100%;font-size:21px;font-weight:700;min-height:64px;margin-top:12px}
+</style></head><body><main>
+<h1 id="ti">노래로 배우기</h1>
+<div id="box"><div id="yt"></div></div>
+<p id="msg" role="status"></p>
+<div id="link" hidden><p>유튜브 앱에서 이 노래의 <b>공유 → 링크 복사</b>를 누르고 여기에 붙여 넣으세요.</p><div class="row"><input id="url" aria-label="유튜브 링크" autocomplete="off"><button class="go" id="setv">이 영상으로 하기</button></div></div>
+<p id="n"></p><p id="en"></p><p id="ko"></p><p id="tip"></p><div id="ch"></div><p id="got" role="status"></p>
+<div id="mark" hidden><button class="go" id="hold">이 소절이 들리는 동안 누르고 있기</button><div class="row"><button id="re">처음부터 다시</button><button id="skip">노래 없이 연습하기</button></div></div>
+<div id="work" hidden><button class="go" id="auto">한 번에 연습하기</button><div id="steps"><button data-s="0">1. 노래로 듣기</button><button data-s="1">2. 천천히 읽어 주기</button><button data-s="2">3. 보통 빠르기</button><button data-s="3">4. 따라 말하기</button><button data-s="4" style="grid-column:1/-1">빨리 묶이는 말 연습</button></div><div class="row"><button id="prev">앞으로</button><button id="next">다음</button></div><div class="row"><button id="again">소절 시간 다시 맞추기</button><button id="chg">다른 영상으로</button></div></div>
+</main>
+<script>
+/* 가사는 앱이 주소의 # 뒤에 넣어 보낸다. # 뒤는 서버로 가지 않는다. 이 파일에는 가사를 넣지 않는다 */
+const $=i=>document.getElementById(i),str=(x,n)=>typeof x==='string'?x.trim().slice(0,n):'',Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
+let S=null,T=[],i=0,player=null,ready=false,marking=false,down=null,turn=0,wake=null,rec=null,mic=!!Rec,stopAt=0,playing=null;
+const mem=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
+const say=t=>{$('msg').textContent=t||''};
+(function(){let d=null;const h=location.hash.slice(1);
+  if(h){try{d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))}catch{}history.replaceState(null,'',location.pathname)}
+  try{if(d)sessionStorage.setItem('song',JSON.stringify(d));else d=JSON.parse(sessionStorage.getItem('song'))}catch{}
+  const l=(Array.isArray(d?.l)?d.l:[]).filter(x=>Array.isArray(x)&&str(x[0],200)).slice(0,12).map(x=>[str(x[0],200),str(x[1],200),str(x[2],200),(Array.isArray(x[3])?x[3]:[]).filter(c=>Array.isArray(c)&&str(c[0],60)).slice(0,3).map(c=>[0,1,2,3].map(j=>str(c[j],60)))]);
+  if(l.length)S={t:str(d.t,120)||'노래',v:/^[\w-]{11}$/.test(d.v||'')?d.v:null,o:!!d.o,l}})();
+const vid=u=>{try{const x=new URL(u.trim()),H=x.hostname.replace(/^(www|m|music)\./,''),v=H==='youtu.be'?x.pathname.slice(1):H==='youtube.com'?(x.searchParams.get('v')||x.pathname.match(/^\/shorts\/([^/]+)/)?.[1]):'';return /^[\w-]{11}$/.test(v||'')?v:null}catch{return null}};
+const K=()=>'song-'+S.v+'-'+S.l.map(x=>x[0].length).join('.'),has=()=>!!T[i];
+function draw(){
+  const l=S.l[i];$('ti').textContent=S.t;$('link').hidden=!!S.v||S.o;$('ch').innerHTML='';if(!marking)for(const c of l[3]||[]){const e=document.createElement('div'),b=document.createElement('b');b.textContent=c[0]+' → '+c[2];e.append(b,document.createElement('br'),c[3]);$('ch').append(e)}$('steps').children[4].hidden=!l[3]?.length;$('steps').children[0].hidden=S.o;$('box').hidden=!S.v;$('mark').hidden=!marking;$('work').hidden=marking;
+  $('n').textContent=`${S.o?'문장':'소절'} ${i+1} / ${S.l.length}`;$('en').textContent=l[0];$('ko').textContent=l[1];$('tip').textContent=marking?'':l[2];$('got').textContent='';
+  $('prev').disabled=!i;$('next').textContent=i+1<S.l.length?'다음':'처음으로';$('steps').children[0].disabled=!has();$('again').hidden=$('chg').hidden=!S.v}
+/* 소절이 들리는 동안 누르고 있으면 그 시간을 기억한다 */
+function startMark(){halt();marking=true;T=[];i=0;stopAt=0;draw();say('노래를 틀고, 아래 소절이 들리면 누르세요. 끝나면 떼요.');if(ready){player.seekTo(0,true);player.playVideo()}}
+function endMark(){marking=false;i=0;mem(K(),T);if(ready)player.pauseVideo();draw();say(T.some(Boolean)?'다 맞췄어요. 이제 한 소절씩 연습해요.':'')}
+const press=e=>{e.preventDefault();if(down!==null)return;if(!ready||player.getPlayerState()!==1)return say('먼저 노래를 틀어 주세요. 영상의 재생 버튼을 누르면 돼요.');down=player.getCurrentTime();$('hold').classList.add('on')};
+const release=()=>{if(down===null)return;const a=Math.max(0,down-.6),b=player.getCurrentTime();down=null;$('hold').classList.remove('on');T[i]=[a,b-a<1.4?a+5:b+.3];say('');if(++i<S.l.length)draw();else endMark()};
+$('hold').onpointerdown=press;$('hold').onpointerup=$('hold').onpointercancel=release;$('hold').oncontextmenu=e=>e.preventDefault();
+$('hold').onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)press(e)};$('hold').onkeyup=e=>{if(e.key===' '||e.key==='Enter')release()};
+const load=()=>{if(!S?.v||!window.YT?.Player)return;if(ready)return player.cueVideoById(S.v);if(player)return;
+  player=new YT.Player('yt',{videoId:S.v,playerVars:{playsinline:1,rel:0,hl:'ko'},events:{onReady:()=>{ready=true;if(player.cueVideoById&&S.v)player.cueVideoById(S.v)},onError:()=>{S.v=null;T=[];marking=false;halt();draw();say('이 영상은 여기서 틀 수 없어요. 다른 영상의 링크를 넣어 주세요.')}}})};
+const sleep=ms=>new Promise(r=>{wake=r;setTimeout(r,ms)});
+/* 노래의 [a,b]만 튼다 */
+const sing=([a,b])=>new Promise(r=>{if(!ready){say('영상을 준비하고 있어요. 잠시 뒤에 다시 눌러 주세요.');return r()}
+  const end=()=>{clearTimeout(k);clearTimeout(h);playing=null;stopAt=0;r()},h=setTimeout(()=>{if(player.getPlayerState()!==1)say('소리가 안 나면 영상의 재생 버튼을 한 번 눌러 주세요.')},3000),k=setTimeout(()=>{try{player.pauseVideo()}catch{}end()},(b-a)*1000+12000);
+  playing=end;wake=end;stopAt=b;player.seekTo(a,true);player.playVideo()});
+setInterval(()=>{if(stopAt&&ready&&player.getPlayerState()===1){const t=player.getCurrentTime();if(t>=stopAt&&t<stopAt+4){player.pauseVideo();playing?.()}}},100);
+const speak=(t,rate)=>new Promise(r=>{const u=new SpeechSynthesisUtterance(t),v=speechSynthesis.getVoices().filter(x=>x.lang.replace('_','-')==='en-US');u.lang='en-US';u.rate=rate;const g=v.find(x=>/natural|enhanced|premium|google|samantha/i.test(x.name))||v[0];if(g)u.voice=g;const k=setTimeout(()=>end(),3000+t.length*170/rate),end=()=>{clearTimeout(k);r()};u.onend=u.onerror=end;wake=end;speechSynthesis.speak(u)});
+const words=t=>t.toLowerCase().replace(/’/g,"'").replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(Boolean);
+const listen=ms=>!mic?sleep(ms).then(()=>null):new Promise(r=>{let g='',done=false;const q=rec=new Rec();q.lang='en-US';q.interimResults=true;const fin=v=>{if(done)return;done=true;clearTimeout(k);rec=null;try{q.abort()}catch{}r(v)},k=setTimeout(()=>fin(g),ms+3000);wake=()=>fin(g);
+  q.onresult=e=>{g=[...e.results].map(x=>x[0].transcript.trim()).reduce((a,x)=>!a||x.startsWith(a)?x:a+' '+x,'');$('got').textContent='들린 말: '+g;if(e.results[e.results.length-1].isFinal)fin(g)};
+  q.onerror=e=>{if(/not-allowed|service|audio-capture/.test(e.error)&&!done){mic=false;done=true;clearTimeout(k);rec=null;sleep(ms).then(()=>r(null))}else fin(g)};q.onend=()=>fin(g);try{q.start()}catch{fin(g)}});
+function halt(){turn++;stopAt=0;if('speechSynthesis' in window)speechSynthesis.cancel();try{rec?.abort()}catch{}if(ready&&player.getPlayerState()===1)player.pauseVideo();const w=wake;wake=null;w?.();light(-1);$('auto').textContent='한 번에 연습하기'}
+const light=n=>[...$('steps').children].forEach((b,j)=>b.classList.toggle('on',j===n));
+async function step(n){const l=S.l[i];light(n);
+  if(n===0)return has()?sing(T[i]):null;
+  if(n===4){const me=turn;for(const c of l[3]||[])for(const [t,v] of [[c[0],.6],[c[0],.95],[c[1]||c[0],1.15],[c[1]||c[0],1.15]]){await speak(t,v);if(me!==turn)return;await sleep(450);if(me!==turn)return}return}
+  if(n===1)return speak(l[0],.7);if(n===2)return speak(l[0],.95);
+  $('got').textContent='';say('지금 따라 말하세요.');const v=await listen(2000+words(l[0]).length*550);say('');if(!v)return;
+  const h=words(v),miss=words(l[0]).filter(w=>!h.includes(w));$('got').textContent=miss.length?`들린 말: ${v} (다시 해 볼 말: ${[...new Set(miss)].slice(0,3).join(', ')})`:'좋아요! 모두 들렸어요.'}
+async function run(list){halt();const me=turn;$('auto').textContent='멈추기';for(const n of list){await step(n);if(me!==turn)return;await sleep(500);if(me!==turn)return}halt();if(list.length>1)say(has()?'다시 노래를 들으니 더 잘 들리나요? 다음으로 가요.':'잘했어요. 다음으로 가요.')}
+$('auto').onclick=()=>{if($('auto').textContent==='멈추기')return halt();say('');run([0,1,4,2,3,3,0].filter(n=>n===4?S.l[i][3]?.length:n||has()))};
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b){say('');run([+b.dataset.s])}};
+$('next').onclick=()=>{halt();say('');i=(i+1)%S.l.length;draw()};$('prev').onclick=()=>{halt();say('');i=Math.max(0,i-1);draw()};
+$('again').onclick=startMark;$('re').onclick=startMark;$('skip').onclick=()=>{T=[];endMark()};
+$('chg').onclick=()=>{halt();S.v=null;T=[];draw();$('url').focus()};
+$('setv').onclick=()=>{const v=vid($('url').value);if(!v)return say('유튜브 링크를 넣어 주세요.');S.v=v;try{sessionStorage.setItem('song',JSON.stringify(S))}catch{}$('url').value='';begin()};
+function begin(){T=mem(K())||[];if(!Array.isArray(T))T=[];if(S.v&&!T.some(Boolean)){marking=true;i=0;say('노래를 틀고, 아래 소절이 들리면 누르세요. 끝나면 떼요.')}else{marking=false;say('')}draw();load()}
+window.onYouTubeIframeAPIReady=load;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)halt()});
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+if(S)begin();else{$('box').hidden=true;say('앱의 "노래로 배우기"에서 노래를 골라 열어 주세요.')}
+</script><script src="https://www.youtube.com/iframe_api" onerror="document.getElementById('msg').textContent='유튜브를 불러오지 못했어요.'"></script></body></html>
