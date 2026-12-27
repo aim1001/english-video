@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>영어 쇼츠</title>
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#ff7f50;color:#1f1a2b;font:17px/1.55 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:760px;margin:auto;padding:16px 16px 48px}
+h1{font-size:28px;line-height:1.25;margin:8px 0 14px}p{margin:0 0 12px}
+button{font:inherit;color:inherit;border:0;border-radius:12px;min-height:48px;padding:10px 14px;background:#ffd9c9;cursor:pointer}
+.go,#tabs .on{background:#1f1a2b;color:#fff}:focus-visible{outline:3px solid #4f6bff;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
+#list button{padding:0;overflow:hidden;text-align:left;background:#1f1a2b;color:#fff;display:flex;flex-direction:column}
+#list img{width:100%;aspect-ratio:1;object-fit:cover;display:block}#list span{padding:10px 12px;font-weight:600;line-height:1.35}
+#list small{display:block;color:#ffd9c9;font-size:14px;font-weight:400}
+#top{position:sticky;top:0;background:#ff7f50;padding:8px 0;z-index:1}#top p{margin:6px 0 0}#top p:empty,#tip:empty{display:none}
+#box{aspect-ratio:16/9;max-height:46vh;width:100%;background:#1f1a2b;border-radius:14px;overflow:hidden}
+#box.tall{aspect-ratio:9/16;height:56vh;max-height:56vh;width:auto;max-width:100%;margin:auto}
+#box iframe{width:100%;height:100%;border:0;display:block}
+#lines{display:grid;gap:8px;margin:12px 0}#lines button{text-align:left;background:#ffe1a8}#lines button.on{outline:3px solid #1f1a2b}#lines b{display:block}
+mark{background:#1f1a2b;color:#fff;border-radius:5px;padding:0 5px}.ko-off #lines span{display:none}
+.one{background:#ffe1a8;border-radius:16px;padding:14px 16px}.one b{font-size:22px;display:block}
+textarea{font:inherit;width:100%;min-height:110px;border:2px solid #1f1a2b;border-radius:12px;padding:10px}
+details{margin:12px 0}summary{cursor:pointer;padding:12px 0;font-weight:600}
+</style></head><body><main>
+<section id="home"><h1>오늘은 하나만 봐요</h1><div class="row" id="tabs"></div><div id="list"></div></section>
+<section id="view" hidden><h1 id="ti"></h1><p id="who"></p>
+<div id="top"><div id="box"><div id="yt"></div></div>
+<div class="row"><button class="go" id="play">처음부터 보기</button><button id="slow">천천히</button><button id="ko">뜻 숨기기</button><button id="back">목록</button></div>
+<p id="msg" role="status"></p></div>
+<p id="tip"></p><div id="lines"></div><div class="one" id="one"></div>
+<details id="add"><summary>대본 붙여 넣기</summary>
+<p>PC 유튜브에서 이 쇼츠의 설명을 열고 "스크립트 표시"를 눌러 복사하세요. 없는 영상도 있어요. 시간까지 같이 붙이면 문장마다 다시 들을 수 있어요.</p>
+<textarea id="tx" aria-label="대본"></textarea>
+<div class="row"><button class="go" id="save">저장</button><button id="clear">대본 비우기</button></div></details>
+</section>
+</main><script>
+/* 쇼츠: 대본이 없다. w와 p는 영상에 나온 말이 아니라 그 주제에서 자주 쓰는 말이다 */
+const SHORTS=[
+{"id":"s-Q0NrlsF-IRk","v":"Q0NrlsF-IRk","t":"길거리 인터뷰","title":"Interviewing random people on the street PT1: “What do you do for a living?”","wide":false,"w":["for a living=직업으로","work for=~에서 일하다","business=사업"],"p":["I work for a small company.","작은 회사에서 일해요.","처음 말하는 회사라서 a가 붙어요.","I work for a"]},
+{"id":"s-OOYBGPJDsSY","v":"OOYBGPJDsSY","t":"길거리 인터뷰","title":"What Song Are You Listening To?","wide":false,"w":["listen to=~을 듣다","favorite=가장 좋아하는","artist=가수"],"p":["I'm listening to jazz.","재즈를 듣고 있어요.","음악은 hear보다 listen to예요. 일부러 듣는 느낌이에요.","listening to"]},
+{"id":"s-IOG3Ra6nOLs","v":"IOG3Ra6nOLs","t":"길거리 인터뷰","title":"How often do you use ChatGPT at work?","wide":false,"w":["how often=얼마나 자주","at work=회사에서","every day=매일"],"p":["I use it almost every day.","거의 매일 써요.","almost를 넣으면 솔직하고 자연스러워요.","almost every day"]},
+{"id":"s-VDxQdpfgopk","v":"VDxQdpfgopk","t":"길거리 인터뷰","title":"We Asked the Streets: What’s the Best Comfort Food in NYC?","wide":false,"w":["comfort food=마음이 편해지는 음식","go-to=늘 찾는","spicy=매운"],"p":["My go-to is ramen.","저는 늘 라면을 찾아요.","go-to: 고민 없이 늘 고르는 것이에요.","my go-to"]},
+{"id":"s-vS7SO8SVfk4","v":"vS7SO8SVfk4","t":"길거리 인터뷰","title":"Oscars Weekend: What’s Your Favorite Movie of All Time?","wide":false,"w":["of all time=지금까지 중에서","classic=오래 사랑받는 것","scene=장면"],"p":["It's my favorite movie of all time.","제 인생 영화예요.","of all time: 지금까지 통틀어 최고예요.","of all time"]},
+{"id":"s-LiD_NOSsPJM","v":"LiD_NOSsPJM","t":"길거리 인터뷰","title":"What’s The Weirdest Thing You’ve Asked ChatGPT?","wide":false,"w":["weird=이상한","ask=물어보다","advice=조언"],"p":["I asked it for advice.","조언을 구했어요.","ask 뒤에 상대, for 뒤에 원하는 것이 와요.","asked it for advice"]},
+{"id":"s-NFZGIOE6LK8","v":"NFZGIOE6LK8","t":"길거리 인터뷰","title":"Asking Comic Con cosplayers what they do for a living!","wide":false,"w":["costume=의상","nurse=간호사","teacher=선생님"],"p":["I'm a teacher.","저는 선생님이에요.","직업 앞에는 a를 꼭 붙여요.","I'm a teacher"]},
+{"id":"s-zO3yue_gV_Y","v":"zO3yue_gV_Y","t":"길거리 인터뷰","title":"Street Interview: What Would Your Walkout Song Be?","wide":false,"w":["walkout song=입장할 때 나오는 노래","pick=고르다","confident=자신 있는"],"p":["I'd pick a rock song.","저라면 록 노래를 고를 거예요.","I'd는 '나라면'이라는 상상이에요.","I'd pick"]},
+{"id":"s-X2yTlQqzHPQ","v":"X2yTlQqzHPQ","t":"길거리 인터뷰","title":"What Song Are You Listening To? UIUC Edition","wide":false,"w":["headphones=헤드폰","right now=지금","playlist=재생 목록"],"p":["What are you listening to right now?","지금 뭐 듣고 있어요?","right now는 바로 이 순간이에요.","right now"]},
+{"id":"s-wHMUi7tOGfY","v":"wHMUi7tOGfY","t":"길거리 인터뷰","title":"What’s the best comfort food in NYC?","wide":false,"w":["hungry=배고픈","grow up=자라다","favorite=가장 좋아하는"],"p":["I grew up eating this.","어릴 때부터 이걸 먹고 자랐어요.","grew up ~ing: 어린 시절 습관을 따뜻하게 말해요.","grew up"]},
+{"id":"s-vgoBJo2JoRY","v":"vgoBJo2JoRY","t":"길거리 인터뷰","title":"Asking College students their FAVORITE MOVIE","wide":true,"w":["college=대학","watch=보다","again=다시"],"p":["I could watch it again and again.","몇 번이고 다시 볼 수 있어요.","그만큼 좋아한다는 느낌이에요.","again and again"]},
+{"id":"s-zhimzeLeRbQ","v":"zhimzeLeRbQ","t":"복싱","title":"How to Jab for Beginners","wide":false,"w":["chin=턱","step in=한 발 들어가다","power=힘"],"p":["Keep your chin down.","턱을 계속 내리고 계세요.","keep + 내 것 + 상태: 그대로 유지하라는 느낌이에요.","keep your"]},
+{"id":"s-SwTR-wVHZ1c","v":"SwTR-wVHZ1c","t":"복싱","title":"How to Master the Jab Like a Pro Boxer!","wide":false,"w":["stance=서는 자세","straight=똑바로","balance=균형"],"p":["Make sure you keep your balance.","균형을 꼭 잡으세요.","make sure: 잊지 말고 꼭 하라는 느낌이에요.","make sure you"]},
+{"id":"s-6WhJDdv9hhg","v":"6WhJDdv9hhg","t":"복싱","title":"3 JABS YOU MUST KNOW!","wide":false,"w":["body=몸통","power jab=힘 있는 잽","distance=거리"],"p":["You want to hit the body.","몸통을 치는 게 좋아요.","you want to: 코치가 부드럽게 알려 줄 때 써요. '원한다'가 아니에요.","you want to"]},
+{"id":"s-Rw02vxBseJ8","v":"Rw02vxBseJ8","t":"복싱","title":"TIME Your Jab!","wide":false,"w":["timing=타이밍","throw a jab=잽을 던지다","opponent=상대"],"p":["Wait until he moves.","그가 움직일 때까지 기다려요.","wait until: 그 순간까지 참는 느낌이에요.","wait until"]},
+{"id":"s-x1MMY2Ur7W4","v":"x1MMY2Ur7W4","t":"복싱","title":"Throw DOUBLE Jabs THIS Way!","wide":false,"w":["double=두 번 연속","quick=빠른","reach=닿다"],"p":["Try to be quick.","빠르게 해 보세요.","try to: 완벽하지 않아도 해 보라는 느낌이에요.","try to be"]},
+{"id":"s-Ph7eTi2f_7c","v":"Ph7eTi2f_7c","t":"복싱","title":"CATCH and COUNTER the JAB!","wide":false,"w":["catch=받아 내다","counter=되받아치다","glove=글러브"],"p":["As soon as he jabs, hit back.","그가 잽을 치자마자 받아쳐요.","as soon as: 거의 동시에, 바로 그때예요.","as soon as"]},
+{"id":"s-OaA4JXYjcwI","v":"OaA4JXYjcwI","t":"복싱","title":"This Jab Catches EVERY Opponent Off Guard!","wide":false,"w":["off guard=방심한","angle=각도","surprise=놀라게 하다"],"p":["It caught me off guard.","예상 못 해서 당황했어요.","준비 안 된 순간에 당한 느낌이에요. 일상에서도 많이 써요.","caught me off guard"]},
+{"id":"s-pWZaoguoeH0","v":"pWZaoguoeH0","t":"복싱","title":"This coach revealed the secret to the perfect defense","wide":false,"w":["defense=방어","block=막다","secret=비결"],"p":["The secret is to stay calm.","비결은 침착하게 있는 거예요.","the secret is to: 가장 중요한 한 가지를 말할 때 써요.","the secret is to"]},
+{"id":"s-rqyGhWEXCfA","v":"rqyGhWEXCfA","t":"AI","title":"How Sam Altman Uses ChatGPT","wide":false,"w":["take notes=메모하다","summarize=짧게 정리하다","useful=쓸모 있는"],"p":["I mostly use it for email.","주로 이메일에 써요.","mostly: 늘은 아니지만 대부분 그렇다는 느낌이에요.","mostly use"]},
+{"id":"s-gI4VQdYc4L8","v":"gI4VQdYc4L8","t":"AI","title":"Sam Altman says Gen Z and millennials are using ChatGPT like a \"life advisor\"","wide":false,"w":["generation=세대","advisor=조언해 주는 사람","decision=결정"],"p":["I use it like a friend.","친구처럼 써요.","like + 사람/물건: '~처럼'이라는 느낌이에요.","use it like"]},
+{"id":"s-D4DwQd3b3_w","v":"D4DwQd3b3_w","t":"AI","title":"ChatGPT Trust: Sam Altman Podcast Interview","wide":false,"w":["trust=믿다","mistake=실수","careful=조심하는"],"p":["Don't trust it too much.","너무 믿지는 마세요.","too much: 좋지만 지나치면 안 된다는 느낌이에요.","trust it too much"]},
+{"id":"s-YDgVT8eW-Tg","v":"YDgVT8eW-Tg","t":"AI","title":"Sam Altman's Best Uses of ChatGPT-4","wide":false,"w":["tool=도구","brainstorm=아이디어를 떠올리다","first draft=초안"],"p":["It's good for getting ideas.","아이디어를 얻기에 좋아요.","good for ~ing: 어디에 쓸모 있는지 말할 때 써요.","good for getting"]},
+{"id":"s-9dQSDxXBSKw","v":"9dQSDxXBSKw","t":"AI","title":"AI in 60 Seconds | Explained Simply","wide":false,"w":["learn from=~에서 배우다","pattern=규칙","predict=예측하다"],"p":["It learns from data.","데이터로 배워요.","learn from: 무엇을 보고 배우는지 말해요.","learn from"]},
+{"id":"s-Lt6U2opA7NU","v":"Lt6U2opA7NU","t":"음악","title":"Olivia Rodrigo’s Best Songwriting Advice Is to Show Up Anyway","wide":false,"w":["show up=나타나다, 가다","anyway=그래도","lyrics=가사"],"p":["Just show up anyway.","그래도 일단 가요.","anyway: 하기 싫어도, 어쨌든 한다는 느낌이에요.","show up"]},
+{"id":"s-99bDFNCabPg","v":"99bDFNCabPg","t":"음악","title":"Paul Simon where to start writing a song","wide":false,"w":["melody=멜로디","line=가사 한 줄","start with=~로 시작하다"],"p":["I start with one line.","한 줄로 시작해요.","start with: 맨 처음 하는 것을 말해요.","start with"]},
+{"id":"s-NoaDZhm81bQ","v":"NoaDZhm81bQ","t":"음악","title":"Dave Grohl: How Long Does It Take To Write A Song","wide":true,"w":["take=(시간이) 걸리다","finish=끝내다","sometimes=가끔"],"p":["It can take years.","몇 년이 걸릴 수도 있어요.","can을 넣으면 '그럴 때도 있다'예요.","it can take"]},
+{"id":"s-lwKnE24GS9k","v":"lwKnE24GS9k","t":"생활","title":"This plastic bag trick saves your luggage every time","wide":false,"w":["luggage=여행 짐","trick=요령","flight attendant=승무원"],"p":["It works every time.","할 때마다 잘 돼요.","믿을 수 있는 방법이라는 느낌이에요.","works every time"]},
+{"id":"s-1i7UiERChK0","v":"1i7UiERChK0","t":"생활","title":"TSA Travel Tips for All Passengers in Airport Security","wide":false,"w":["security=보안 검색","passenger=승객","take off=벗다"],"p":["Do I need to take off my shoes?","신발을 벗어야 하나요?","Do I need to: 꼭 해야 하는지 편하게 물을 때 써요.","do I need to"]},
+{"id":"s-be_ZHO3Sbx4","v":"be_ZHO3Sbx4","t":"생활","title":"TOC Chefs' Tips for Homecooks","wide":false,"w":["organized=정리된","simple=간단한","taste=맛보다"],"p":["Keep it simple.","간단하게 하세요.","복잡하게 하지 말라는 따뜻한 조언이에요.","keep it simple"]},
+{"id":"s-i0lQQGhPNsM","v":"i0lQQGhPNsM","t":"생활","title":"The Most Important Recipe Tip Lidey Learned From Ina Garten","wide":false,"w":["recipe=요리법","instead of=~ 대신","follow=따라 하다"],"p":["You can use butter instead of oil.","기름 대신 버터를 써도 돼요.","instead of 뒤에 안 쓰는 것이 와요.","instead of"]},
+{"id":"s-ymgQzF5RjoA","v":"ymgQzF5RjoA","t":"생활","title":"What are all these big bike rides about?","wide":false,"w":["ride=타기","street=길","together=함께"],"p":["It's all about riding together.","함께 타는 게 제일 중요해요.","all about: 핵심은 이거라는 느낌이에요.","it's all about"]},
+{"id":"s-PJF28sakwVY","v":"PJF28sakwVY","t":"생활","title":"Ask the Trainers: Your Fitness Questions, Answered","wide":false,"w":["work out=운동하다","motivated=의욕이 있는","trainer=트레이너"],"p":["How do you stay motivated?","어떻게 계속 의욕을 유지해요?","stay + 형용사: 그 상태로 계속 있어요.","stay motivated"]},
+{"id":"s-vcuDS-asZKU","v":"vcuDS-asZKU","t":"생활","title":"Small Business Owners Share Their Advice For Success","wide":true,"w":["advice=조언","customer=손님","success=성공"],"p":["Don't be afraid to ask for help.","도움을 청하는 걸 두려워하지 마세요.","용기를 주는 따뜻한 말이에요.","don't be afraid to"]},
+{"id":"s-2z-WmgXEy_k","v":"2z-WmgXEy_k","t":"생활","title":"Small Business Advice: Just Go For It!","wide":false,"w":["go for it=한번 해 봐","risk=위험","own=~을 가지고 있다"],"p":["Just go for it!","그냥 한번 해 봐요!","망설이는 사람을 응원하는 말이에요.","go for it"]},
+{"id":"s-gvLCvQ8aRHM","v":"gvLCvQ8aRHM","t":"생활","title":"Tips for New Business Owners","wide":false,"w":["set up=만들다, 준비하다","save time=시간을 아끼다","mistake=실수"],"p":["It saves me a lot of time.","시간을 많이 아껴 줘요.","save + 사람 + 시간: 고마운 느낌이에요.","saves me"]},
+{"id":"s-s8P6qeWPCEA","v":"s8P6qeWPCEA","t":"생활","title":"The Advice Every New Entrepreneur Needs to Hear","wide":false,"w":["profit=이익","focus on=~에 집중하다","grow=키우다"],"p":["Focus on one thing.","한 가지에 집중하세요.","짧고 힘 있는 조언이에요.","focus on one thing"]}
+];
+/* 장면: a, b는 시작과 끝(초). l: [말, 뜻, 시작(초)]. p: [표현, 뜻, 느낌, 핵심] */
+const CUTS=[
+{"id":"coach","v":"CVx9IB_U9X4","a":2611,"b":2629,"t":"복싱","who":"테디 아틀라스 (타이슨을 가르친 코치)","title":"\"코치님, 아직 준비가 안 됐어요\"","l":[["Hold on a minute, coach.","잠깐만요, 코치님.",2613.1],["Hold on, call time out here.","잠깐, 여기서 타임 불러요.",2614.3],["Let me think about this, coach.","생각 좀 해 볼게요, 코치님.",2617.9],["I might need more practice.","연습이 더 필요할지도 몰라요.",2622.2],["I'm not ready for the game.","경기에 나갈 준비가 안 됐어요.",2624.2],["I'm not ready to go in the game yet.","아직 경기에 들어갈 준비가 안 됐어요.",2625.7],["Give me a little more practice, coach.","연습을 조금만 더 시켜 주세요, 코치님.",2627.5]],"w":["hold on=잠깐만","call time out=타임을 부르다","practice=연습"],"p":["Let me think about this.","생각 좀 해 볼게요.","바로 답하기 어려울 때 시간을 버는 부드러운 말이에요.","let me think about"]},
+{"id":"grandma","v":"k7aQEqDbuf8","a":59,"b":78,"t":"복싱","who":"데이나 화이트 (UFC 대표)","title":"처음 본 경기는 알리였어요","l":[["I remember being at my grandmother's house, and I think it was an Ali fight.","할머니 집에 있던 게 기억나요. 알리 경기였던 것 같아요.",60.3],["And all my uncles were going crazy during the fight.","경기 내내 삼촌들이 다 난리였어요.",66.0],["And there was just this buzz and this energy in the house that I liked at a very young age.","집 안에 그 들뜬 분위기와 에너지가 있었는데, 아주 어린 나이에도 좋았어요.",68.3],["And I'm pretty sure that was my first fight.","그게 제가 본 첫 경기였던 게 거의 확실해요.",73.7],["Ali was something special.","알리는 정말 특별했어요.",76.9]],"w":["go crazy=난리가 나다","buzz=들뜬 분위기","uncle=삼촌"],"p":["I'm pretty sure that was my first fight.","그게 제 첫 경기였던 게 거의 확실해요.","100%는 아니지만 거의 맞다는 느낌이에요.","I'm pretty sure"]},
+{"id":"place","v":"k7aQEqDbuf8","a":172,"b":189,"t":"복싱","who":"데이나 화이트 인터뷰 (진행자가 물어요)","title":"언제 격투기에 빠졌어요?","l":[["I agree with you.","동의해요.",171.9],["And he was the right guy in the right place at the right time.","그는 딱 맞는 때, 딱 맞는 곳에 있던 딱 맞는 사람이었어요.",173.0],["And he's also a guy who used his platform for all the right things.","그리고 자기 영향력을 옳은 일에 쓴 사람이기도 해요.",176.6],["So that might've been your first fight, but when did you fall in love with fighting?","그게 첫 경기였을 수도 있는데, 언제 격투기에 푹 빠졌어요?",182.8],["The art of it, the science of it?","그 예술, 그 과학에요?",187.3]],"w":["agree with=동의하다","platform=영향력, 말할 자리","right=딱 맞는, 옳은"],"p":["When did you fall in love with fighting?","언제 격투기에 푹 빠졌어요?","사람뿐 아니라 일이나 취미에 푹 빠졌을 때도 써요.","fall in love with"]},
+{"id":"money","v":"_6Ads5GBO4M","a":2332,"b":2344,"t":"복싱","who":"라이언 가르시아 (복싱 선수)","title":"가장 많이 번 경기","l":[["How much did you get paid for your biggest fight?","가장 큰 경기에서 얼마 받았어요?",2332.6],["I got paid over 30 million for a Tank fight.","탱크랑 한 경기로 3천만 달러 넘게 받았어요.",2333.6],["Because the pay-per-view numbers, they were crazy.","유료 시청 숫자가 엄청났거든요.",2336.6],["1.2 million sold.","120만 개가 팔렸어요.",2338.6],["They haven't hit a million since then.","그 뒤로는 100만을 넘은 적이 없어요.",2339.6],["Nobody has hit a million.","아무도 100만을 못 넘었어요.",2342.6]],"w":["get paid=돈을 받다","pay-per-view=돈 내고 보는 중계","hit a million=100만을 찍다"],"p":["How much did you get paid?","얼마 받았어요?","일한 돈을 받는 건 get paid라고 해요. 친하지 않으면 묻지 않는 게 좋아요.","get paid"]},
+{"id":"wait","v":"_6Ads5GBO4M","a":515,"b":532,"t":"복싱","who":"라이언 가르시아 인터뷰","title":"빨리 경기를 보고 싶어요","l":[["I mean, he did good his last fight. He got a draw.","지난 경기는 잘했어요. 무승부였죠.",515.3],["But, you know, he competed with a young dude at 147 pounds.","147파운드에서 젊은 선수랑 겨뤘잖아요.",518.1],["So, I mean, we've been talking. So that might happen, too.","그래서 계속 이야기하고 있어요. 그 경기도 할지 몰라요.",523.2],["I mean, you definitely are one of the biggest shows in boxing.","당신은 확실히 복싱에서 가장 큰 볼거리 중 하나예요.",526.7],["I know people can't wait to see you out there.","사람들이 링에서 당신을 빨리 보고 싶어 해요.",529.9]],"w":["draw=무승부","compete with=겨루다","definitely=확실히"],"p":["People can't wait to see you.","사람들이 당신을 빨리 보고 싶어 해요.","기다릴 수 없다가 아니라, 너무 기대된다는 뜻이에요.","can't wait to"]},
+{"id":"take","v":"H_szemxPcTI","a":6393,"b":6413,"t":"음악","who":"릭 루빈 (유명 음악 프로듀서)","title":"한 번에 끝낸 녹음","l":[["But this was a single take?","이걸 한 번에 녹음했다고요?",6392.9],["This was a single take.","한 번에 했어요.",6393.9],["Oh, wow. That was incredible. Yeah, that was perfect.","와. 대단했어요. 완벽했어요.",6395.3],["When it ended, I said, \"Great, what do you wanna do next?\"","끝나고 제가 \"좋아요, 다음은 뭐 하고 싶어요?\"라고 했어요.",6399.7],["And they said, \"We just need a few minutes.\"","그랬더니 \"몇 분만 주세요\"라고 했어요.",6404.7],["And they walked out and that's all I know.","그러고는 나갔고, 제가 아는 건 그게 다예요.",6410.3]],"w":["take=한 번의 녹음","incredible=믿기 어려울 만큼 대단한","walk out=걸어 나가다"],"p":["We just need a few minutes.","몇 분만 있으면 돼요.","just를 넣으면 부담을 줄이는 부드러운 느낌이에요.","just need a few minutes"]},
+{"id":"ten","v":"H_szemxPcTI","a":1550,"b":1567,"t":"음악","who":"릭 루빈 (유명 음악 프로듀서)","title":"열 명이 치는 기타, 한 명이 치는 기타","l":[["If you were to record 10 people playing the same guitar part and you listen to it, it would sound like guitar.","열 명이 같은 기타 부분을 치는 걸 녹음해서 들으면, 그냥 기타 소리로 들려요.",1549.9],["And if you record one person playing a guitar part, it sounds like a person playing the guitar.","한 사람이 치는 걸 녹음하면, 사람이 기타를 치는 소리로 들려요.",1558.7],["It's different than just guitar.","그냥 기타와는 달라요.",1565.6]],"w":["record=녹음하다","part=맡은 부분","the same=같은"],"p":["It sounds like a person playing the guitar.","사람이 기타를 치는 소리로 들려요.","들어 보니 그렇다는 말이에요. 눈으로 본 건 looks like예요.","sounds like"]},
+{"id":"love","v":"H_szemxPcTI","a":2036,"b":2055,"t":"음악","who":"릭 루빈 (유명 음악 프로듀서)","title":"슬픈 이별 노래도 사랑 노래예요","l":[["That's a love song.","그건 사랑 노래예요.",2036.1],["To me, a song about losing love is a song about the great capacity for love in the human heart.","저에게 이별 노래는, 사람 마음이 얼마나 크게 사랑할 수 있는지에 대한 노래예요.",2037.3],["That's what I hear.","저한테는 그렇게 들려요.",2047.6],["So to me, losing love is exciting.","그래서 저에게는 사랑을 잃는 것도 설레는 일이에요.",2048.5],["'Cause it's like, that means you really cared.","정말 마음을 썼다는 뜻이니까요.",2052.4]],"w":["lose=잃다","capacity=담을 수 있는 크기","human heart=사람의 마음"],"p":["That means you really cared.","정말 마음을 썼다는 뜻이에요.","앞에 나온 일을 쉽게 풀어 말할 때 That means로 시작해요.","that means"]},
+{"id":"city","v":"H_szemxPcTI","a":325,"b":346,"t":"음악","who":"릭 루빈 인터뷰","title":"도시마다 소리가 달라요","l":[["So not until you went out West can you understand the sounds of the West.","서부에 가 보기 전에는 서부의 소리를 이해할 수 없군요.",324.7],["So it's really like New York has a sound.","뉴욕에는 뉴욕의 소리가 있는 거네요.",329.5],["What other places have a sound in the United States?","미국에서 또 어디에 그런 소리가 있어요?",332.6],["I think every place does.","모든 곳에 있다고 생각해요.",334.8],["Sometimes we can get an experience through music of a place, like we can resonate with the music and not understand why.","가끔은 음악으로 어떤 곳을 느낄 수 있어요. 이유는 몰라도 음악에 마음이 울려요.",338.0]],"w":["place=곳","experience=경험","resonate with=마음에 와닿다"],"p":["I think every place does.","모든 곳이 그렇다고 생각해요.","has a sound를 다시 말하지 않고 does로 짧게 받았어요.","I think every"]},
+{"id":"songs","v":"4OyB3hFb2AA","a":7292,"b":7305,"t":"음악","who":"올리버 앤서니 (컨트리 가수)","title":"몇 곡 들려줄 수 있어요?","l":[["I was wondering if you could play a couple songs.","혹시 몇 곡 연주해 주실 수 있을까요?",7292.6],["Sure. Yeah.","그럼요.",7296.6],["Okay, cool. Do you want to take a break or no?","좋아요. 잠깐 쉴래요, 말래요?",7298.0],["No, I'm good.","아니요, 괜찮아요.",7299.7],["We might have to take a break just for me to get this figured out.","제가 이걸 준비하려면 잠깐 쉬어야 할지도 몰라요.",7301.0]],"w":["a couple=두어 개","take a break=잠깐 쉬다","I'm good=괜찮아요(사양)"],"p":["I was wondering if you could play a couple songs.","혹시 몇 곡 연주해 주실 수 있을까요?","Can you보다 훨씬 조심스럽고 공손해요. 일할 때도 좋아요.","I was wondering if"]},
+{"id":"smart","v":"GExZrVvT2fw","a":24,"b":41,"t":"AI","who":"브이소스 마이클 스티븐스 (유튜버) 인터뷰","title":"똑똑하다는 건 뭘까요?","l":[["What does it mean to be intelligent?","똑똑하다는 건 무슨 뜻일까요?",23.8],["How do we measure the intelligence of an artificial machine or a program or something?","기계나 프로그램 같은 것의 지능은 어떻게 잴까요?",26.8],["Can we say that humans are intelligent?","사람은 똑똑하다고 말할 수 있을까요?",33.2],["Because there's also a fascinating field of how do you measure human intelligence?","사람의 지능을 어떻게 재는지도 아주 재미있는 분야거든요.",35.6],["Of course.","물론이죠.",40.0]],"w":["intelligent=똑똑한","measure=재다","fascinating=아주 흥미로운"],"p":["What does it mean to be intelligent?","똑똑하다는 건 무슨 뜻일까요?","단어 뜻이 아니라 깊은 의미를 물을 때 써요.","what does it mean to"]},
+{"id":"fast","v":"LiNSPRKHyvo","a":3055,"b":3069,"t":"AI","who":"마크 레이버트 (보스턴 다이내믹스 설립자)","title":"로봇을 어떻게 빠르게 만들어요?","l":[["How do you make the robots really fast?","로봇을 어떻게 그렇게 빠르게 만들어요?",3054.7],["How do we make them fast?","어떻게 빠르게 만드냐고요?",3061.8],["No, my question is, how did you make them fast?","아니요, 제 질문은, 어떻게 그렇게 만들었냐는 거예요.",3063.2]],"w":["robot=로봇","really=정말","question=질문"],"p":["My question is, how did you make them fast?","제 질문은, 어떻게 빠르게 만들었냐는 거예요.","상대가 잘못 알아들었을 때 다시 분명히 묻는 말이에요.","my question is"]},
+{"id":"robots","v":"jvqFAi7vkBc","a":5520,"b":5543,"t":"AI","who":"샘 올트먼 (OpenAI 대표)","title":"우리는 로봇으로 돌아갈 거예요","l":[["We have to really focus.","우리는 정말 집중해야 해요.",5520.1],["And also robots were hard for the wrong reason at the time.","그리고 그때는 로봇이 엉뚱한 이유로 어려웠어요.",5520.9],["But like, we will return to robots in some way at some point.","하지만 언젠가 어떤 식으로든 로봇으로 돌아갈 거예요.",5524.5],["That sounds both inspiring and menacing.","멋지면서도 무섭게 들리네요.",5530.1],["We will return to work on developing robots.","로봇 만드는 일로 돌아간다는 말이에요.",5539.7],["We will not like turn ourselves into robots, of course.","물론 우리가 로봇으로 변한다는 건 아니고요.",5541.8]],"w":["focus=집중하다","return to=돌아가다","menacing=위협적인"],"p":["We will return to robots at some point.","언젠가 로봇으로 돌아갈 거예요.","언제인지는 정하지 않았지만 할 거라는 느낌이에요.","at some point"]},
+{"id":"jobs","v":"G4hL5Om4IJ4","a":1307,"b":1325,"t":"AI","who":"짐 켈러 (반도체 설계자) 인터뷰","title":"스티브 잡스의 방식","l":[["Steve Jobs feels like he is much more idea space, design space versus engineering.","스티브 잡스는 기술보다 아이디어와 디자인 쪽 사람 같아요.",1307.0],["Just make it happen. Like the world should be this way. Just figure it out.","\"그냥 되게 만들어요. 세상은 이래야 해요. 방법을 찾아내요.\" 이런 식이죠.",1313.4],["But he used computers.","하지만 그는 컴퓨터를 썼어요.",1317.2],["He had computer people talk to him all the time.","늘 컴퓨터 전문가들과 이야기했어요.",1319.1],["Like Mike was a really good computer guy.","마이크도 정말 뛰어난 컴퓨터 전문가였죠.",1321.9]],"w":["engineering=기술, 설계","make it happen=되게 만들다","all the time=늘"],"p":["Just figure it out.","그냥 방법을 찾아내요.","생각해서 답을 알아낸다는 말이에요. 명령으로 쓰면 꽤 세게 들려요.","figure it out"]},
+{"id":"trust","v":"y0c1yrPDLN8","a":387,"b":405,"t":"AI","who":"피터 노빅 (AI 연구자)","title":"사람은 함께 사는 법을 배웠어요","l":[["But we humans have figured that out.","하지만 우리 사람은 그 방법을 알아냈어요.",386.5],["For the most part.","대체로는요.",390.8],["We still go to war, we still do terrible things, but for the most part, we've learned to trust each other and live together.","아직 전쟁도 하고 나쁜 일도 하지만, 대체로 서로 믿고 함께 사는 법을 배웠어요.",392.4],["So that's going to be important for our AI systems as well.","그래서 그건 AI에게도 중요할 거예요.",399.5]],"w":["trust=믿다","each other=서로","as well=~도"],"p":["For the most part, we've learned to trust each other.","대체로 우리는 서로 믿는 법을 배웠어요.","전부는 아니지만 거의 그렇다고 할 때 써요.","for the most part"]}
+];
+const LAST='대본 있는 장면',TABS=[...new Set(SHORTS.map(c=>c.t)),LAST],ALL=[...SHORTS,...CUTS.map(c=>({...c,wide:true}))];
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cur=null,player=null,ready=false,stopAt=0,want=null,rate=1,tab=TABS[0];
+const say=t=>{$('msg').textContent=t};
+const mark=(t,k)=>{const i=t.toLowerCase().indexOf(k.toLowerCase());return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+k.length))+'</mark>'+esc(t.slice(i+k.length))};
+const lineEnd=i=>cur.l[i+1]?cur.l[i+1][2]:cur.b||0;
+const kept=v=>{try{return JSON.parse(localStorage.getItem('script-'+v))||[]}catch{return []}};
+const keep=(v,l)=>{try{localStorage.setItem('script-'+v,JSON.stringify(l));return true}catch{return false}};
+
+/* 유튜브 스크립트: 시간과 글이 다른 줄이거나 같은 줄이다. "4초" 같은 줄은 버린다 */
+function readScript(t){
+  const o=[];
+  for(const raw of t.split('\n')){
+    let x=raw.trim();const m=x.match(/^((?:\d+:)?\d{1,2}:\d\d)\s*(.*)$/);
+    if(m){o.push(['','',m[1].split(':').reduce((a,b)=>a*60+Number(b),0)]);x=m[2]}
+    x=x.replace(/^(\d+분\s*)?\d+초/,'').trim();
+    if(!x)continue;
+    if(o.length&&o[o.length-1][2]!==null)o[o.length-1][0]=(o[o.length-1][0]+' '+x).trim();else o.push([x,'',null]);
+  }
+  return o.filter(l=>/[A-Za-z]/.test(l[0])).map(l=>[l[0].slice(0,400),'',l[2]]).slice(0,200);
+}
+function drawList(){
+  $('tabs').innerHTML=TABS.map(x=>`<button data-t="${esc(x)}" class="${x===tab?'on':''}">${esc(x)}</button>`).join('');
+  $('list').innerHTML=ALL.filter(c=>c.b?tab===LAST:c.t===tab).map(c=>`<button data-id="${c.id}"><img loading="lazy" src="https://i.ytimg.com/vi/${c.v}/hqdefault.jpg" alt=""><span>${c.b?`<small>${esc(c.t)}, ${c.b-c.a}초</small>`:''}${esc(c.title)}</span></button>`).join('');
+}
+function show(){
+  const c=ALL.find(x=>x.id===location.hash.slice(1));cur=c?(c.b?c:{...c,a:0,l:kept(c.v),mine:true}):null;
+  $('home').hidden=!!cur;$('view').hidden=!cur;stopAt=0;want=null;say('');
+  if(!cur){if(ready)player.pauseVideo();return}
+  $('ti').textContent=cur.title;$('who').textContent=cur.who||cur.t;$('box').className=cur.wide?'':'tall';
+  $('add').hidden=!cur.mine;$('add').open=false;$('tx').value='';$('ko').hidden=!!cur.mine;$('play').textContent=cur.mine?'처음부터 보기':'장면 보기';
+  $('tip').textContent=cur.l.some(l=>l[2]!==null)?'문장을 누르면 그 문장만 다시 들려요.':cur.l.length?'':'한 번 보고, 두 번째는 따라 말해요.';
+  $('lines').innerHTML=cur.l.map(([e,k],i)=>`<button data-i="${i}"><b>${mark(e,cur.p[3])}</b>${k?`<span>${esc(k)}</span>`:''}</button>`).join('');
+  $('one').innerHTML=(cur.mine?'이 주제에서 자주 쓰는 말이에요. 영상에는 안 나올 수 있어요.':'')+`<b>${esc(cur.p[0])}</b>${esc(cur.p[1])}<br>${esc(cur.p[2])}<br><br>${cur.w.map(x=>esc(x.replace('=',': '))).join('<br>')}`;
+  scrollTo(0,0);load();
+}
+function load(){
+  if(ready)return player.cueVideoById({videoId:cur.v,startSeconds:cur.a});
+  if(player||!window.YT?.Player)return;
+  player=new YT.Player('yt',{videoId:cur.v,playerVars:{start:cur.a,playsinline:1,rel:0},events:{
+    onReady:()=>{ready=true;if(cur)load();if(cur&&want)run(...want)},
+    onStateChange:e=>{if(e.data===0&&cur){load();say('끝났어요. 한 번 더 듣고 따라 말해 보세요.')}},
+    onError:()=>say('이 영상은 여기서 틀 수 없어요. 다른 영상을 골라 주세요.')}});
+}
+function run(a,b){
+  if(!ready){want=[a,b];return say('영상을 준비하고 있어요.')}
+  want=null;say('');stopAt=b;
+  if([1,2,3].includes(player.getPlayerState())){player.seekTo(a,true);player.playVideo()}else player.loadVideoById({videoId:cur.v,startSeconds:a});
+  player.setPlaybackRate(rate);
+}
+setInterval(()=>{
+  if(!ready||!cur||player.getPlayerState()!==1)return;const t=player.getCurrentTime();
+  let on=-1;cur.l.forEach((l,i)=>{if(l[2]!==null&&t>=l[2]-.2&&(!cur.b||t<cur.b))on=i});
+  document.querySelectorAll('#lines button').forEach((x,i)=>x.classList.toggle('on',i===on));
+  if(stopAt&&t>=stopAt&&t<stopAt+3){player.pauseVideo();stopAt=0}
+},150);
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;drawList()}};
+$('list').onclick=e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.id};
+$('lines').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=Number(b.dataset.i),s=cur.l[i][2];if(s===null)return;const z=lineEnd(i);run(Math.max(0,s-.3),z?z+.2:0)};
+$('play').onclick=()=>run(Math.max(0,cur.a-.5),cur.b?cur.b+.5:0);
+$('slow').onclick=()=>{rate=rate===1?.75:1;$('slow').textContent=rate===1?'천천히':'보통 빠르기';if(ready)player.setPlaybackRate(rate)};
+$('ko').onclick=()=>{$('ko').textContent=document.body.classList.toggle('ko-off')?'뜻 보기':'뜻 숨기기'};
+$('save').onclick=()=>{const l=readScript($('tx').value);if(!l.length)return say('영어 대본을 붙여 넣어 주세요.');if(!keep(cur.v,l))return say('이 브라우저에는 저장할 수 없어요.');show();say('저장했어요. 이 기기에서만 보여요.')};
+$('clear').onclick=()=>{keep(cur.v,[]);show();say('대본을 비웠어요.')};
+$('back').onclick=()=>{location.hash=''};
+addEventListener('hashchange',show);
+window.onYouTubeIframeAPIReady=()=>{if(cur)load()};
+drawList();show();
+</script><script src="https://www.youtube.com/iframe_api" onerror="document.getElementById('msg').textContent='유튜브를 불러오지 못했어요.'"></script></body></html>
