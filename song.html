@@ -17,13 +17,14 @@ input{width:100%;background:#fff}
 #n{margin-top:12px}#en{font-size:clamp(28px,7.5vw,42px);font-weight:700;line-height:1.25}#ko{font-size:20px}
 #tip{background:#ffe1a8;border-radius:14px;padding:10px 14px;margin-top:10px}#tip{white-space:pre-line}#ch{display:grid;gap:8px;margin-top:10px}#ch div{background:#1f1a2b;color:#fff;border-radius:14px;padding:10px 14px}#ch b{font-size:22px}#ch:empty,#tip:empty,#got:empty{display:none}#got{margin-top:8px}
 #hold{width:100%;min-height:120px;font-size:22px;font-weight:700;margin-top:12px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#hold.on{background:#0b6b3a}
-#steps{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}#steps button.on{background:#0b6b3a;color:#fff}
+summary{min-height:44px;padding:10px 0;cursor:pointer}#steps{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}#steps button.on{background:#0b6b3a;color:#fff}
 #auto{width:100%;font-size:21px;font-weight:700;min-height:64px;margin-top:12px}
 </style></head><body><main>
 <h1 id="ti">노래로 배우기</h1>
 <div id="box"><div id="yt"></div></div>
 <p id="msg" role="status"></p>
 <div id="link" hidden><p>유튜브 앱에서 이 노래의 <b>공유 → 링크 복사</b>를 누르고 여기에 붙여 넣으세요.</p><div class="row"><input id="url" aria-label="유튜브 링크" autocomplete="off"><button class="go" id="setv">이 영상으로 하기</button></div></div>
+<div id="pick" hidden><div class="row"><button id="rew">방금 들은 부분 다시</button></div><details><summary>자막에서 마음에 든 소절 연습하기</summary><p>영상에 나온 자막 한 줄을 쓰세요. 일반 음성으로 읽어 줘요.</p><div class="row"><input id="cap" aria-label="자막 한 줄" autocomplete="off" maxlength="200"><button class="go" id="addl">연습에 넣기</button></div></details></div>
 <p id="n"></p><p id="en"></p><p id="ko"></p><p id="tip"></p><div id="ch"></div><p id="got" role="status"></p>
 <div id="mark" hidden><button class="go" id="hold">이 소절이 들리는 동안 누르고 있기</button><div class="row"><button id="re">처음부터 다시</button><button id="skip">노래 없이 연습하기</button></div></div>
 <div id="work" hidden><button class="go" id="auto">한 번에 연습하기</button><div id="steps"><button data-s="0">1. 노래로 듣기</button><button data-s="1">2. 천천히 읽어 주기</button><button data-s="2">3. 보통 빠르기</button><button data-s="3">4. 따라 말하기</button><button data-s="4" style="grid-column:1/-1">빨리 묶이는 말 연습</button></div><div class="row"><button id="prev">앞으로</button><button id="next">다음</button></div><div class="row"><button id="again">소절 시간 다시 맞추기</button><button id="chg">다른 영상으로</button></div></div>
@@ -37,12 +38,12 @@ const say=t=>{$('msg').textContent=t||''};
 (function(){let d=null;const h=location.hash.slice(1);
   if(h){try{d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))}catch{}history.replaceState(null,'',location.pathname)}
   try{if(d)sessionStorage.setItem('song',JSON.stringify(d));else d=JSON.parse(sessionStorage.getItem('song'))}catch{}
-  const l=(Array.isArray(d?.l)?d.l:[]).filter(x=>Array.isArray(x)&&str(x[0],200)).slice(0,12).map(x=>[str(x[0],200),str(x[1],200),str(x[2],200),(Array.isArray(x[3])?x[3]:[]).filter(c=>Array.isArray(c)&&str(c[0],60)).slice(0,3).map(c=>[0,1,2,3].map(j=>str(c[j],60))),str(x[4],200),str(x[5],200)]);
+  const l=(Array.isArray(d?.l)?d.l:[]).filter(x=>Array.isArray(x)&&str(x[0],200)).slice(0,40).map(x=>[str(x[0],200),str(x[1],200),str(x[2],200),(Array.isArray(x[3])?x[3]:[]).filter(c=>Array.isArray(c)&&str(c[0],60)).slice(0,3).map(c=>[0,1,2,3].map(j=>str(c[j],60))),str(x[4],200),str(x[5],200),...(x[7]>x[6]&&x[6]>=0?[Number(x[6]),Number(x[7])]:[])]);
   if(l.length)S={t:str(d.t,120)||'노래',v:/^[\w-]{11}$/.test(d.v||'')?d.v:null,o:!!d.o,s:!!d.s,l}})();
 const vid=u=>{try{const x=new URL(u.trim()),H=x.hostname.replace(/^(www|m|music)\./,''),v=H==='youtu.be'?x.pathname.slice(1):H==='youtube.com'?(x.searchParams.get('v')||x.pathname.match(/^\/shorts\/([^/]+)/)?.[1]):'';return /^[\w-]{11}$/.test(v||'')?v:null}catch{return null}};
 const K=()=>'song-'+S.v+'-'+S.l.map(x=>x[0].length).join('.'),has=()=>!!T[i];
 function draw(){
-  const l=S.l[i];$('ti').textContent=S.t;$('link').hidden=!!S.v||S.o;$('ch').innerHTML='';if(!marking)for(const c of l[3]||[]){const e=document.createElement('div'),b=document.createElement('b');b.textContent=c[0]+' → '+c[2];e.append(b,document.createElement('br'),c[3]);$('ch').append(e)}$('steps').children[4].hidden=!l[3]?.length;$('steps').children[0].hidden=S.o;$('box').hidden=!S.v;$('mark').hidden=!marking;$('work').hidden=marking;
+  const l=S.l[i];$('ti').textContent=S.t;$('link').hidden=!!S.v||S.o;$('ch').innerHTML='';if(!marking)for(const c of l[3]||[]){const e=document.createElement('div'),b=document.createElement('b');b.textContent=c[0]+' → '+c[2];e.append(b,document.createElement('br'),c[3]);$('ch').append(e)}$('steps').children[4].hidden=!l[3]?.length;$('steps').children[0].hidden=S.o;$('box').hidden=!S.v;$('pick').hidden=!S.v||S.o;$('mark').hidden=!marking;$('work').hidden=marking;
   $('n').textContent=`${S.o?'문장':S.s?'표현':'소절'} ${i+1} / ${S.l.length}`;$('en').textContent=l[0];$('ko').textContent=l[1];$('tip').textContent=marking?'':l[2]+(l[4]?'\n예: '+l[4]+'\n'+l[5]:'');$('hold').textContent=S.s?'이 말이 들리면 누르기':'이 소절이 들리는 동안 누르고 있기';$('got').textContent='';
   $('prev').disabled=!i;$('next').textContent=i+1<S.l.length?'다음':'처음으로';$('steps').children[0].disabled=!has();$('again').hidden=$('chg').hidden=!S.v}
 /* 소절이 들리는 동안 누르고 있으면 그 시간을 기억한다 */
@@ -53,7 +54,7 @@ const release=()=>{if(down===null)return;const a=Math.max(0,down-.6),b=player.ge
 $('hold').onpointerdown=press;$('hold').onpointerup=$('hold').onpointercancel=release;$('hold').oncontextmenu=e=>e.preventDefault();
 $('hold').onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)press(e)};$('hold').onkeyup=e=>{if(e.key===' '||e.key==='Enter')release()};
 const load=()=>{if(!S?.v||!window.YT?.Player)return;if(ready)return player.cueVideoById(S.v);if(player)return;
-  player=new YT.Player('yt',{videoId:S.v,playerVars:{playsinline:1,rel:0,hl:'ko'},events:{onReady:()=>{ready=true;if(player.cueVideoById&&S.v)player.cueVideoById(S.v)},onError:()=>{S.v=null;T=[];marking=false;halt();draw();say('이 영상은 여기서 틀 수 없어요. 다른 영상의 링크를 넣어 주세요.')}}})};
+  player=new YT.Player('yt',{videoId:S.v,playerVars:{playsinline:1,rel:0,hl:'ko',cc_load_policy:1,cc_lang_pref:'en'},events:{onReady:()=>{ready=true;if(player.cueVideoById&&S.v)player.cueVideoById(S.v)},onError:()=>{S.v=null;T=[];marking=false;halt();draw();say('이 영상은 여기서 틀 수 없어요. 다른 영상의 링크를 넣어 주세요.')}}})};
 const sleep=ms=>new Promise(r=>{wake=r;setTimeout(r,ms)});
 /* 노래의 [a,b]만 튼다 */
 const sing=([a,b])=>new Promise(r=>{if(!ready){say('영상을 준비하고 있어요. 잠시 뒤에 다시 눌러 주세요.');return r()}
@@ -77,10 +78,13 @@ async function run(list){halt();const me=turn;$('auto').textContent='멈추기';
 $('auto').onclick=()=>{if($('auto').textContent==='멈추기')return halt();say('');run([0,1,4,2,3,3,0].filter(n=>n===4?S.l[i][3]?.length:n||has()))};
 $('steps').onclick=e=>{const b=e.target.closest('button');if(b){say('');run([+b.dataset.s])}};
 $('next').onclick=()=>{halt();say('');i=(i+1)%S.l.length;draw()};$('prev').onclick=()=>{halt();say('');i=Math.max(0,i-1);draw()};
+$('rew').onclick=()=>{if(!ready||!player.getCurrentTime())return say('먼저 노래를 틀어 주세요.');halt();player.seekTo(Math.max(0,player.getCurrentTime()-6),true);player.playVideo()};
+/* 자막 한 줄을 연습에 더한다. 방금 지나간 6초를 그 소절로 본다 */
+$('addl').onclick=()=>{const x=str($('cap').value,200);if(!/[a-z]{2}/i.test(x))return say('영어 자막 한 줄을 써 주세요.');const t=ready?player.getCurrentTime():0;halt();S.l.push([x,'','',[],'','']);T[S.l.length-1]=t>1?[Math.max(0,t-6),t+.5]:null;i=S.l.length-1;marking=false;mem(K(),T);try{sessionStorage.setItem('song',JSON.stringify(S))}catch{}$('cap').value='';draw();say('넣었어요. 한 번에 연습하기를 눌러 보세요.')};
 $('again').onclick=startMark;$('re').onclick=startMark;$('skip').onclick=()=>{T=[];endMark()};
 $('chg').onclick=()=>{halt();S.v=null;T=[];draw();$('url').focus()};
 $('setv').onclick=()=>{const v=vid($('url').value);if(!v)return say('유튜브 링크를 넣어 주세요.');S.v=v;try{sessionStorage.setItem('song',JSON.stringify(S))}catch{}$('url').value='';begin()};
-function begin(){T=mem(K())||[];if(!Array.isArray(T))T=[];if(S.v&&!T.some(Boolean)){marking=true;i=0;say(S.s?'노래를 틀고, 아래 말이 들리면 누르세요. 놓치면 노래를 뒤로 돌려도 돼요.':'노래를 틀고, 아래 소절이 들리면 누르세요. 끝나면 떼요.')}else{marking=false;say('')}draw();load()}
+function begin(){T=mem(K());if(!Array.isArray(T)||!T.some(Boolean))T=S.l.map(x=>x[7]?[x[6],x[7]]:null);if(S.v&&!T.some(Boolean)){marking=true;i=0;say(S.s?'노래를 틀고, 아래 말이 들리면 누르세요. 놓치면 노래를 뒤로 돌려도 돼요.':'노래를 틀고, 아래 소절이 들리면 누르세요. 끝나면 떼요.')}else{marking=false;say('')}draw();load()}
 window.onYouTubeIframeAPIReady=load;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)halt()});
 if('speechSynthesis' in window)speechSynthesis.getVoices();
