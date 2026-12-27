@@ -83,11 +83,11 @@ function draw(){drawList();
 let first=0;
 const seek=a=>{player.seekTo(Math.max(0,a),true);player.playVideo()};
 function startMark(){const now=ready?player.getCurrentTime()||0:0,end=ready&&player.getDuration?.()||1e9,prev=unit()==='소절'?T.slice(0,i).filter(Boolean).at(-1):null,a=has()?T[i][0]-5:prev?prev[1]-3:now>2&&now<end-3?now-3:0;halt();first=i;marking=true;stopAt=0;draw();markSay();window.scrollTo(0,0);if(ready)seek(a)}
-const markSay=()=>say(unit()==='표현'?'이 말이 들리면 바로 누르세요. 조금 늦어도 돼요.':'이 소절이 시작되면 누르세요. 노래는 멈추지 않아요.');
+const markSay=()=>say(series?'이 줄이 시작되면 누르세요. '+(i%4<3&&S.l[i+1]&&!T[i+1]?'다음 줄: '+S.l[i+1][0]:'이 구간의 마지막이에요.'):unit()==='표현'?'이 말이 들리면 바로 누르세요. 조금 늦어도 돼요.':'이 소절이 시작되면 누르세요. 노래는 멈추지 않아요.');
 function endMark(){marking=false;i=first;mem(K(),T);if(ready)player.pauseVideo();draw();if(asking)return asking();say(has()?'찾았어요. 이제 노래도 같이 나와요.':'')}
 const press=e=>{e.preventDefault();if(down!==null)return;if(!ready||player.getPlayerState()!==1)return say('먼저 노래를 틀어 주세요. 영상의 재생 버튼을 누르면 돼요.');down=player.getCurrentTime();$('hold').classList.add('on')};
 const release=()=>{if(down===null)return;const s=down,b=player.getCurrentTime();down=null;$('hold').classList.remove('on');const a=Math.max(0,b-s<1.4?s-1.5:s-.6);T[i]=[a,b-s<1.4?a+(unit()==='표현'?5:7):b+.3];if(i&&T[i-1]&&T[i-1][0]<a&&T[i-1][1]>a+.6)T[i-1][1]=a+.6;
-  if(asking)return endMark();if(unit()==='소절'&&i%4<3&&i+1<S.l.length&&!T[i+1]){i++;mem(K(),T);draw();markSay()}else endMark()};
+  if(asking&&!series)return endMark();if(unit()==='소절'&&i%4<3&&i+1<S.l.length&&!T[i+1]){i++;mem(K(),T);draw();markSay()}else endMark()};
 $('hold').onpointerdown=press;$('hold').onpointerup=$('hold').onpointercancel=release;$('hold').oncontextmenu=e=>e.preventDefault();
 $('hold').onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)press(e)};$('hold').onkeyup=e=>{if(e.key===' '||e.key==='Enter')release()};
 const load=()=>{if(!S?.v||!window.YT?.Player)return;if(ready)return player.cueVideoById(S.v);if(player)return;
@@ -131,12 +131,15 @@ async function run(list){halt();const me=turn;busy=true;$('auto').textContent='�
 const TIMES=3,SONGS=2,NUM=['','한','두','세','네'];
 let asking=null,warm=false,noSong=false;
 /* 노래 시간을 모르는 소절은 여기서 한 번만 묻는다. 앞 소절 다음부터 틀고, 들릴 때 누르면 다음부터는 그 부분만 나온다 */
-const askTime=()=>new Promise(y=>{const last=Math.max(0,...T.filter((x,n)=>x&&(unit()==='표현'||n<i)).map(x=>x[1]));first=i;marking=true;stopAt=0;asking=()=>{asking=null;y()};wake=()=>asking?.();draw();say('이 말이 노래에 나오면 누르세요. 한 번만 하면 다음부터는 이 부분만 나와요.');window.scrollTo(0,0);seek(last?last-1:0)});
+let series=false;
+const askTime=many=>new Promise(y=>{const last=Math.max(0,...T.filter((x,n)=>x&&(unit()==='표현'||n<i)).map(x=>x[1]));first=i;marking=true;stopAt=0;series=!!many;asking=()=>{asking=null;series=false;y()};wake=()=>asking?.();draw();many?markSay():say('이 말이 노래에 나오면 누르세요. 한 번만 하면 다음부터는 이 부분만 나와요.');window.scrollTo(0,0);seek(last?last-1:0)});
 /* 아이폰은 누른 순간에 틀어야 나중에도 소리를 허락한다. 광고도 이때 지나간다 */
 const warmUp=()=>new Promise(y=>{let n=0;const end=()=>{clearInterval(k);if(player.getPlayerState()===1){warm=true;player.pauseVideo()}y()},k=setInterval(()=>{if(player.getPlayerState()===1||++n>200)end()},150);wake=end;player.playVideo()});
 async function follow(){halt();const me=turn,stop=()=>me!==turn;prime();busy=true;const a=Math.floor(i/4)*4,z=Math.min(S.l.length,a+4)-1,from=i,song=()=>S.v&&!S.o&&ready&&!noSong;
   $('work').classList.remove('fin');$('mine').hidden=$('four').hidden=true;$('next').classList.remove('go');
   if(song()&&!warm){stage('full',0,'노래 준비 중');say('광고가 나오면 끝날 때까지 기다려 주세요.');await warmUp();if(stop())return}
+  /* 시간이 없는 구간은 노래를 한 번 들으며 줄마다 누른다. 그다음은 저절로 나온다 */
+  if(song()&&unit()==='소절'){const k=S.l.findIndex((x,n)=>n>=i&&n<=z&&!T[n]);if(k>=0){stage('full',0,'먼저 노래로');await speak('먼저 노래를 한 번 들어요. 화면의 줄이 시작될 때마다 누르세요.',1.05,'ko-KR');if(stop())return;i=k;await askTime(true);if(stop())return;i=from;draw();if(!T.slice(a,z+1).some(Boolean))noSong=true}}
   for(;;){await one(stop,i===from,song);if(stop())return;mem(DK(),[...doneSet().add(plain(S.l[i][0]))].slice(-400));if(i>=z)break;await sleep(500);if(stop())return;i++;keep(null);draw()}
   const G=T.slice(a,z+1),row=unit()==='소절'&&z>a&&G.length===z-a+1&&G.every(Boolean);
   if(row&&song()){i=a;head();stage('full',0,'노래 듣는 중');say('이제 이 구간을 이어서 들어요.');await sing([T[a][0],T[z][1]]);if(stop())return;i=z}
@@ -150,7 +153,7 @@ async function one(stop,lead,song){const l=S.l[i],u=unit();say('버튼을 누르
   if(voice){stage('full',TIMES,'내 목소리');await playMine();if(stop())return}
   if(!song())return;
   if(lead){stage('full',TIMES,'이제 노래로');await speak(has()?`이제 노래에서 ${NUM[SONGS]} 번 들어요.`:'이제 노래예요. 이 말이 들리면 누르세요.',1.05,'ko-KR');if(stop())return}
-  if(!has()){await askTime();if(stop())return;if(!has()){noSong=true;return}}
+  if(!has()&&unit()==='소절')return;if(!has()){await askTime();if(stop())return;if(!has()){noSong=true;return}}
   for(let k=1;k<=SONGS;k++){stage('full',TIMES,`노래 ${k}/${SONGS}`);say(k===SONGS?'같이 불러 보세요.':'그 부분만 나와요.');await sing(T[i]);if(stop())return;await sleep(300);if(stop())return}}
 $('auto').onclick=()=>busy?(halt(),say('')):follow();
 /* 이번 묶음을 이어서 듣는다. 가사는 노래에 맞춰 넘어간다 */
